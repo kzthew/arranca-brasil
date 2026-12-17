@@ -93,7 +93,7 @@ function criaCpu(eu,dist,rnd){
     const et=simular({carro:c,up},dist,null,.91).et,s=Math.abs(et/alvo-1)+rnd()*.012;
     if(!m||s<m.s)m={s,carro:c,up}}
   const spec={carro:m.carro,up:m.up},z=zonaLarga(novoEstado(spec));
-  const p={rt:.16+rnd()*.16,r:(z[0]+z[1])/2+(rnd()-.5)*.14,troca:(forte?.9:.84)+rnd()*.12};
+  const p={rt:.04+rnd()*.1,r:(z[0]+z[1])/2+(rnd()-.5)*.14,troca:(forte?.9:.84)+rnd()*.12};
   if(!forte&&m.carro===eu.carro&&UPS.every(([k])=>m.up[k]===base[k])){p.troca-=.05;p.rt+=.08}   // sem carro mais fraco possível (ex.: Fusca): a CPU só erra mais
   const x=simular(spec,dist,p.r,p.troca);
   return {carro:m.carro,up:m.up,p,x,forte};

@@ -27,6 +27,9 @@ if(vm<1.5){vec3 n=normalize(vn),v=normalize(cp-vw);if(dot(n,v)<0.)n=-n;
  if(vm>.5){float e=pow(max(dot(reflect(-sol,n),v),0.),28.);float borda=pow(1.-max(dot(n,v),0.),3.);
   vec3 r=reflect(-v,n);vec3 ceu=mix(vec3(.75,.32,.22),vec3(.12,.1,.3),clamp(r.y*3.,0.,1.));
   cor=mix(cor,ceu,(.12+.4*borda)*G+C*.6)+e*.7*G+P*borda*vec3(.55,.2,.7);cor=mix(cor,vec3(dot(cor,vec3(.33))*1.15),C*.6);}}
+else if(vm>2.5){vec3 n=normalize(vn),v=normalize(cp-vw);if(dot(n,v)<0.)n=-n;vec3 r=reflect(-v,n);
+ float band=.5+.5*sin(vw.y*34.+r.z*6.+r.y*9.);
+ cor=mix(vec3(.26,.28,.35),vec3(1.),smoothstep(.2,.75,band));cor*=mix(vec3(1.),base,.85);cor+=pow(max(dot(reflect(-normalize(vec3(.45,.8,-.4)),n),v),0.),20.)*.5;}
 float nevoa=clamp((vz-55.)/190.,0.,.85);cor=mix(cor,vec3(.22,.12,.22),nevoa);
 gl_FragColor=vec4(cor*vc.a,vc.a);}`;
 let prog,buf,loc={},uni={};
@@ -177,7 +180,12 @@ function prisma(prof,w,X,Z,Y,cor,corTopo,mat,afina,ch){
 function disco(x,y,z,r,cor,n=12,ang=0,mat){
   poli(Array.from({length:n},(_,i)=>{const a=ang+i/n*6.283;return [x,y+Math.sin(a)*r,z+Math.cos(a)*r]}),cor,mat);
 }
-const RODAS=['#c9ccd1','#e0b23c','#33333a','#b4552d','#d3222a','#f2f2f2','#2aa5ff'],RODAN=['prata','dourada','preta','cobre','vermelha','branca','azul'];
+const RODAS=['#c9ccd1','#e0b23c','#33333a','#b4552d','#d3222a','#f2f2f2','#2aa5ff','#ffffff','#5a5c68','#ffd36a','#4a4c54','#27c46b','#ff7a1a'],
+  RODAN=['prata','dourada','preta','cobre','vermelha','branca','azul','cromada','cromada preta','ouro cromado','grafite','verde','laranja'],RCROM=[7,8,9];
+const ESTN=['5 raios','10 raios','Turbina','Fechada','6 raios'],AROSN=['Original','Aro +1','Aro +2','Aro +3'],
+  FREIOS=[null,'#e0212a','#ffd21f','#2a7bff','#e0b23c'],FREION=['Original','Vermelha','Amarela','Azul','Dourada'],
+  FAIXAS=['#e8e8ee','#d3222a','#ffd21f','#2aa5ff','#131316'],FAIXAN=['Branca','Vermelha','Amarela','Azul','Sem faixa'];
+let RSPEC={};
 const ASAS=['nenhum','aerofólio','GT alto','pato','biplano'],ASAC=[null,'#17171c','#f2f2f2','#d3222a','#e0b23c','#2b2d33'],ASACN=['cor do carro','preta','branca','vermelha','dourada','carbono'];
 const NEONS=['','#00e5ff','#ff00c8','#3cff50','#ffe600','#ff2a2a','#ffffff','#9b5cff'],NEONN=['não','azul','rosa','verde','amarelo','vermelho','branco','roxo'];
 function asaTipo(spec,X,z,y,w,h,pw,dfl){
@@ -192,14 +200,23 @@ function asaTipo(spec,X,z,y,w,h,pw,dfl){
 }
 function roda(x,y,z,lado,tipo,giro,raio){
   const r=raio||.34,e=r/.34,xo=x+lado*.13,xi=x-lado*.13,N=20,pt=(xx,a,rr)=>[xx,y+Math.sin(a)*rr,z+Math.cos(a)*rr];
+  const S=RSPEC,f=1+.12*(S.aro|0),fx=FAIXAS[S.faixa|0]||FAIXAS[0],mt=RCROM.includes(tipo)?3:1,aro=RODAS[tipo]||RODAS[0],rr=.2*e*f,xs=xo+lado*.012;
   for(let i=0;i<N;i++){const a=i/N*6.283,b=(i+1)/N*6.283;
     poli([pt(xi,a,r),pt(xi,b,r),pt(xo,b,r),pt(xo,a,r)],'#131316');
-    poli([pt(xo+lado*.008,a,.235*e),pt(xo+lado*.008,b,.235*e),pt(xo+lado*.008,b,.2*e),pt(xo+lado*.008,a,.2*e)],'#e8e8ee',1)}
+    poli([pt(xo+lado*.008,a,rr+.045*e),pt(xo+lado*.008,b,rr+.045*e),pt(xo+lado*.008,b,rr+.016*e),pt(xo+lado*.008,a,rr+.016*e)],fx,1)}
   disco(xo,y,z,r,'#161619',N);
-  const aro=RODAS[tipo]||RODAS[0];
-  disco(xo+lado*.004,y,z,.2*e,'#0a0a0c',16);
-  for(let i=0;i<5;i++){const a=giro+i*1.257;poli([pt(xo+lado*.012,a-.5,.05*e),pt(xo+lado*.012,a-.16,.22*e),pt(xo+lado*.012,a+.16,.22*e),pt(xo+lado*.012,a+.5,.05*e)],aro,1)}
-  disco(xo+lado*.02,y,z,.065*e,aro,10,0,1);
+  disco(xo+lado*.004,y,z,rr,'#0a0a0c',16);
+  const fr=FREIOS[S.freio|0];
+  if(fr){const a0=.35,a1=1.25;poli([pt(xo+lado*.009,a0,.1*e),pt(xo+lado*.009,a0,rr*.96),pt(xo+lado*.009,(a0+a1)/2,rr*.98),pt(xo+lado*.009,a1,rr*.96),pt(xo+lado*.009,a1,.1*e)],fr,1)}
+  const est=S.est|0;
+  if(est===3){disco(xs,y,z,rr,aro,18,0,mt);for(let i=0;i<5;i++){const a=giro+i*1.257;poli([pt(xs+lado*.004,a-.2,.45*rr),pt(xs+lado*.004,a-.2,.8*rr),pt(xs+lado*.004,a+.2,.8*rr),pt(xs+lado*.004,a+.2,.45*rr)],'#101014')}}
+  else{
+    const n=[5,10,8,0,6][est],w=[.5,.14,.1,0,.4][est];
+    for(let i=0;i<n;i++){const a=giro+i*6.283/n;
+      if(est===2)poli([pt(xs,a-.05,.06*e),pt(xs,a+.4,rr),pt(xs,a+.75,rr),pt(xs,a+.25,.06*e)],aro,mt);
+      else poli([pt(xs,a-w,.05*e),pt(xs,a-w*.32,rr),pt(xs,a+w*.32,rr),pt(xs,a+w,.05*e)],aro,mt)}
+    for(let i=0;i<N;i++){const a=i/N*6.283,b=(i+1)/N*6.283;poli([pt(xs,a,rr),pt(xs,b,rr),pt(xs,b,rr*.9),pt(xs,a,rr*.9)],aro,mt)}}
+  disco(xo+lado*.02,y,z,.065*e,aro,10,0,mt);
 }
 let meuObj=null;
 const quadY=(x1,x2,y1,y2,z,cor,m)=>poli([[x1,y1,z],[x2,y1,z],[x2,y2,z],[x1,y2,z]],cor,m);
@@ -209,7 +226,7 @@ const FAROIS=['#eaf4ff','#7fc8ff','#ffe27a','#ff4a4a','#9dff7a','#d98cff'],FAROL
 const FOGOS=[null,['#ff8a00','#ffd21f'],['#2d8cff','#9fe0ff'],['#25e06a','#c8ffd8']],FOGON=['Sem chamas','Laranja','Azul','Verde'];
 let FAROL=FAROIS[0];
 function carro(spec,X,Z,e){
-  const n0=malhas.length;FAROL=FAROIS[spec.farol|0]||FAROIS[0];
+  RSPEC=spec;const n0=malhas.length;FAROL=FAROIS[spec.farol|0]||FAROIS[0];
   carro0(spec,X,Z,e);
   for(let i=n0;i<malhas.length;i++)malhas[i].acab=spec.acab|0;
   const F=FOGOS[spec.fogo|0];
@@ -488,7 +505,7 @@ $('bLogout').onclick=()=>{envia({t:'logout'});conta=null;sala=null;guardar('abr_
 /* ---------- OFICINA ---------- */
 let olhando=0; // carro em exibição (pode ser um que ainda não comprou)
 function meuSpec(){const tem=conta.donos.includes(olhando),up={};for(const [k] of UPS)up[k]=tem?conta.ups[olhando][k]:0;
-  return {nome:conta.nome,carro:olhando,cor:conta.cor,roda:conta.roda,asa:conta.asa,asaC:conta.asaC|0,neon:conta.neon,acab:conta.acab|0,baixo:conta.baixo|0,farol:conta.farol|0,fogo:conta.fogo|0,up,obj:meuObj}}
+  return {nome:conta.nome,carro:olhando,cor:conta.cor,roda:conta.roda,asa:conta.asa,asaC:conta.asaC|0,neon:conta.neon,acab:conta.acab|0,baixo:conta.baixo|0,farol:conta.farol|0,fogo:conta.fogo|0,est:conta.est|0,aro:conta.aro|0,freio:conta.freio|0,faixa:conta.faixa|0,up,obj:meuObj}}
 let aba='corrida';
 const DESC={motor:'+18% de potência por nível',turbo:'Mais empurrão depois de cada troca',pneu:'Mais aderência na largada',cambio:'Trocas de marcha mais rápidas',peso:'6% mais leve por nível',nos:'Impulso extra no botão N',escape:'+5% de potência por nível',susp:'Mais aderência e menos patinagem',dif:'Mais tração nas rodas',inter:'Turbo responde melhor e esquenta menos'};
 function trocaAba(a){aba=a;for(const b of $('abas').children)b.classList.toggle('sel',b.dataset.a===a);for(const x of document.querySelectorAll('#garagem section'))x.classList.toggle('on',x.dataset.a===a)}
@@ -524,7 +541,7 @@ function garagem(){
   $('rAsaCor').textContent=T('Cor do aerofólio: {x}',{x:T(ASACN[ac])});
   $('rNeon').textContent=T('Neon: {x}',{x:T(NEONN[conta.neon])});
   const ls=(id,lista,k,rot,nomes)=>{const v=conta[k]|0;$(id).innerHTML=lista.map((_,i)=>`<button class="sec ${i===v?'sel':''}" data-v="${i}">${T(nomes[i])}</button>`).join('');$('r_'+id).textContent=T(rot+': {x}',{x:T(nomes[v])})};
-  ls('acabs',ACABS,'acab','Acabamento',ACABN);ls('baixos',BAIXOS,'baixo','Altura',BAIXON);ls('farois',FAROIS,'farol','Faróis',FAROLN);ls('fogos',FOGOS,'fogo','Chamas no escape',FOGON);
+  ls('acabs',ACABS,'acab','Acabamento',ACABN);ls('baixos',BAIXOS,'baixo','Altura',BAIXON);ls('farois',FAROIS,'farol','Faróis',FAROLN);ls('fogos',FOGOS,'fogo','Chamas no escape',FOGON);ls('ests',ESTN,'est','Estilo da roda',ESTN);ls('aros',AROSN,'aro','Tamanho do aro',AROSN);ls('freios',FREION,'freio','Pinça de freio',FREION);ls('faixas',FAIXAN,'faixa','Faixa do pneu',FAIXAN);
   const convidado=!!sala&&!sala.host;
   for(const el of [$('aposta'),$('selDist'),...$('fichas').children])el.disabled=convidado;
   $('rotAposta').textContent=T(convidado?'Aposta definida pelo dono da sala (R$)':'Valor da aposta (R$)');
@@ -555,7 +572,7 @@ $('bVoltar').onclick=()=>{envia({t:'sairSala'});sala=null;ir('menu')};
 $('bComprar').onclick=()=>envia({t:'comprarCarro',i:olhando});
 $('cores').onclick=e=>{if(e.target.dataset.c)envia({t:'visual',cor:e.target.dataset.c})};
 $('ups').onclick=e=>{const k=e.target.dataset.u;if(k)envia({t:'comprarUp',k})};
-for(const [id,k] of [['rodas','roda'],['asas','asa'],['asaCores','asaC'],['neons','neon'],['acabs','acab'],['baixos','baixo'],['farois','farol'],['fogos','fogo']])
+for(const [id,k] of [['rodas','roda'],['asas','asa'],['asaCores','asaC'],['neons','neon'],['acabs','acab'],['baixos','baixo'],['farois','farol'],['fogos','fogo'],['ests','est'],['aros','aro'],['freios','freio'],['faixas','faixa']])
   $(id).onclick=e=>{const b=e.target.closest('[data-v]');if(b)envia({t:'visual',[k]:+b.dataset.v})};
 $('corLivre').onchange=e=>envia({t:'visual',cor:e.target.value});
 for(const b of document.querySelectorAll('.idiomas button'))b.onclick=()=>mudaIdioma(b.dataset.l);
@@ -586,7 +603,7 @@ function comeca(m){
 }
 function acaoMarcha(){
   if(tela!=='corrida'||!R||R.fim)return;
-  if(!eu.largou||agora()-(R.tL||0)<350||eu.v<2)return;   // a largada é automática: o + só troca marcha
+  if(!eu.largou||agora()-(R.tL||0)<120)return;   // a largada é automática: o + só troca marcha
   const m=trocar(eu);if(m){diz(m,600);if(eu.turbo)espirro()}
 }
 function termina(dnf){
@@ -609,7 +626,7 @@ function resultado(m){
 }
 function atualiza(){
   const t=agora();R.acc+=Math.min((t-R.t)/1000,1);R.t=t;
-  if(!eu.largou&&!R.fim&&t>=R.verde+150){R.rt=(t-R.verde)/1000;R.queimou=false;R.tL=t;diz(largar(eu),1200)}   // segurou o pedal: larga sozinho no VAI (150 ms de reação fixa)
+  if(!eu.largou&&!R.fim&&t>=R.verde){R.rt=(t-R.verde)/1000;R.queimou=false;R.tL=t;diz(largar(eu),1200)}   // segurou o pedal: larga sozinho no VAI, sem atraso
   while(R.acc>=1/120){
     R.acc-=1/120;
     passo(eu,(eu.largou||gas)&&!R.fim,1/120);

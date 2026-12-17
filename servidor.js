@@ -24,7 +24,7 @@ const envia=(ws,m)=>ws&&ws.enviar(JSON.stringify(m));
 const erro=(ws,m)=>envia(ws,{t:'erro',m});
 function publico(c){const {sal,hash,...p}=c;return p}
 const mandaConta=ws=>envia(ws,{t:'conta',c:publico(contas[ws.nome]),token:token(ws.nome),selo:selar(contas[ws.nome])});
-const specDe=c=>({nome:c.nome,carro:c.carro,cor:c.cor,roda:c.roda,asa:c.asa,asaC:c.asaC|0,neon:c.neon,acab:c.acab|0,baixo:c.baixo|0,farol:c.farol|0,fogo:c.fogo|0,up:{...c.ups[c.carro]}});
+const specDe=c=>({nome:c.nome,carro:c.carro,cor:c.cor,roda:c.roda,est:c.est|0,aro:c.aro|0,freio:c.freio|0,faixa:c.faixa|0,asa:c.asa,asaC:c.asaC|0,neon:c.neon,acab:c.acab|0,baixo:c.baixo|0,farol:c.farol|0,fogo:c.fogo|0,up:{...c.ups[c.carro]}});
 const semUps=()=>Object.fromEntries(F.UPS.map(u=>[u[0],0]));
 
 function logar(ws,n){
@@ -56,7 +56,7 @@ function largada(s){
   const R=s.corrida={nomes,socks:[...s.j],verde:em+2000+espera,dist:s.dist,aposta:s.aposta,res:[null,null],specs:nomes.map(n=>specDe(contas[n]))};
   if(s.cpu){ // o resultado da CPU é calculado aqui, o jogo só repete
     const eu=R.specs[0],cp=F.criaCpu(eu,s.dist,Math.random),up=cp.up;
-    const spec={nome:['Zé do Turbo','Marquinhos AP','Dona Cida','Juninho 2T'][crypto.randomInt(4)],carro:cp.carro,cor:F.CORES[1+crypto.randomInt(F.CORES.length-1)],roda:crypto.randomInt(7),asa:crypto.randomInt(5),asaC:crypto.randomInt(6),neon:crypto.randomInt(8),up};
+    const spec={nome:['Zé do Turbo','Marquinhos AP','Dona Cida','Juninho 2T'][crypto.randomInt(4)],carro:cp.carro,cor:F.CORES[1+crypto.randomInt(F.CORES.length-1)],roda:crypto.randomInt(13),est:crypto.randomInt(5),aro:crypto.randomInt(4),freio:crypto.randomInt(5),faixa:crypto.randomInt(5),asa:crypto.randomInt(5),asaC:crypto.randomInt(6),neon:crypto.randomInt(8),up};
     const p=cp.p,x=cp.x;
     R.specs[1]=spec;R.nomes[1]=spec.nome;R.res[1]={rt:p.rt,et:x.et,vel:x.vel,queimou:false,dnf:x.dnf};R.cpu=p;
   }
@@ -130,7 +130,7 @@ const LOGADO={
   comprarUp(ws,c,m){const u=c.ups[c.carro];if(!F.UPS.some(x=>x[0]===m.k)||(u[m.k]|0)>=3)return;
     const p=F.precoUp(c.carro,m.k,u[m.k]|0);if(c.grana<p)return erro(ws,'Dinheiro insuficiente.');c.grana-=p;u[m.k]=(u[m.k]|0)+1},
   visual(ws,c,m){if(typeof m.cor==='string'&&/^#[0-9a-f]{6}$/i.test(m.cor))c.cor=m.cor.toLowerCase();
-    for(const [k,max] of [['roda',6],['asa',4],['asaC',5],['neon',7],['acab',4],['baixo',3],['farol',5],['fogo',3]])if(Number.isInteger(m[k]))c[k]=F.clamp(m[k],0,max)},
+    for(const [k,max] of [['roda',12],['est',4],['aro',3],['freio',4],['faixa',4],['asa',4],['asaC',5],['neon',7],['acab',4],['baixo',3],['farol',5],['fogo',3]])if(Number.isInteger(m[k]))c[k]=F.clamp(m[k],0,max)},
 };
 function mensagem(ws,m){
   if(m.t==='ping')return envia(ws,{t:'pong',c:m.c,h:Date.now()});
