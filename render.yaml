@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: arrancada-br
+    runtime: node
+    plan: free
+    buildCommand: echo ok
+    startCommand: node servidor.js
+    envVars:
+      - key: SEGREDO
+        generateValue: true

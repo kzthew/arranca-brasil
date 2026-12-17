@@ -1,0 +1,41 @@
+ARRANCADA BR
+============
+
+NO SEU COMPUTADOR (amigos na mesma rede Wi-Fi)
+1. Instale o Node.js (nodejs.org).
+2. Descompacte esta pasta, abra o terminal dentro dela e rode:  node servidor.js
+3. Abra o endereço que aparecer. Os amigos abrem o endereço "Na mesma rede".
+4. Cada um cria sua conta. Um cria a sala, o outro digita o código.
+Não precisa instalar mais nada.
+
+NA INTERNET - jeito mais simples: Hugging Face Spaces (grátis, sem cartão, sem GitHub)
+1. Crie uma conta em huggingface.co e clique em New > Space.
+2. Nome: arrancada-br. Em SDK escolha "Docker" (vazio/Blank). Deixe público. Crie.
+3. Na página do Space, abra "Files" > "Add file" > "Upload files" e arraste TUDO que está
+   dentro desta pasta (Dockerfile, README.md, servidor.js, package.json e a pasta public).
+4. Espere o "Building" virar "Running" (1 a 3 minutos). O jogo abre na própria página do Space
+   (e em "Embed this Space > Direct URL"). Mande esse endereço e o código da sala aos amigos.
+5. Se quiser, em Settings > Variables and secrets crie o segredo SEGREDO com uma senha longa.
+O Space grátis dorme quando fica muito tempo sem uso e acorda sozinho ao ser aberto.
+O disco é apagado quando ele reinicia, mas cada aparelho guarda uma cópia assinada da conta.
+
+OUTRA OPÇÃO - Render (precisa de GitHub): veja render.yaml. Plano grátis dorme após 15 minutos.
+
+MÚSICA E SONS
+A música é o arquivo public/musica.mp3 (toca sempre, em loop, crédito "Tribo da Periferia").
+Para trocar, coloque outro musica.mp3 (ou .m4a/.ogg/.wav) no lugar. Sem o arquivo, fica sem música.
+Hospedar música de outra pessoa na internet exige ter autorização: confira antes de publicar.
+Os sons dos motores (public/motores.js) vêm do pacote de loops do dono do jogo:
+Fusca = kart, Uno Turbo = turbo, Chevette = cruise, Golf GTI = v6 sport, Opalão = v8; marcha lenta = idle.
+
+ONDE FICAM AS CONTAS
+Na pasta "dados". Faça cópia dela de vez em quando.
+Cada aparelho também guarda uma cópia assinada da conta: se o servidor perder a pasta
+(e o SEGREDO for o mesmo), é só entrar com nome e senha no mesmo aparelho.
+
+As apostas são com dinheiro do jogo, sem valor real.
+
+CRÉDITOS
+"Beetle/Fusca (Version 1)" de soujagah (https://sketchfab.com/soujagah), licença CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Alterado: rodas trocadas, texturas reduzidas, vidros opacos.
+https://sketchfab.com/3d-models/beetlefusca-version-1-cb6e82e73386448fb3b4e2dd25255a5e
