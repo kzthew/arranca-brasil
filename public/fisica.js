@@ -4,33 +4,36 @@
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // do pior (grátis) ao melhor (mais caro). perfil: [z(frente +), y]
 const CARROS=[
- {nome:'Fusquinha 1.6',preco:0,cv:62,kg:800,tr:'T',w:1.55,eixo:[1.31,-1.07],
+ {nome:'Fusquinha 1.6',preco:4000,nv:0,cv:62,kg:800,tr:'T',w:1.55,eixo:[1.31,-1.07],
   corpo:[[-1.9,.4],[1.9,.4],[1.95,.62],[1.7,.84],[.8,.98],[-1.1,1.0],[-1.75,.78]],
   teto:[[-1.4,.93],[.82,.98],[.45,1.38],[0,1.54],[-.55,1.52],[-1.05,1.28]]},
- {nome:'Uno Turbo',preco:6000,cv:84,kg:790,tr:'D',w:1.55,eixo:[1.1,-1.3],
+ {nome:'Uno Turbo',preco:6000,nv:1,cv:84,kg:790,tr:'D',w:1.55,eixo:[1.1,-1.3],
   corpo:[[-1.7,.36],[1.75,.36],[1.77,.72],[1.55,.86],[.82,.98],[-1.7,1.02]],
   teto:[[-1.68,1.0],[.8,.98],[.3,1.55],[-1.55,1.57]]},
- {nome:'Chevette Tubarão',preco:14000,cv:112,kg:880,tr:'T',w:1.6,eixo:[1.37,-1.02],
+ {nome:'Chevette Tubarão',preco:14000,nv:2,cv:112,kg:880,tr:'T',w:1.6,eixo:[1.37,-1.02],
   corpo:[[-2.0,.35],[1.95,.35],[2.0,.68],[1.7,.84],[.7,.93],[-1.98,.95]],
   teto:[[-1.25,.94],[.65,.93],[.05,1.38],[-.85,1.38]]},
- {nome:'Golf GTI',preco:28000,cv:150,kg:920,tr:'D',w:1.62,eixo:[1.272,-1.386],
+ {nome:'Golf GTI',preco:28000,nv:3,cv:150,kg:920,tr:'D',w:1.62,eixo:[1.272,-1.386],
   corpo:[[-1.9,.35],[1.95,.35],[1.98,.72],[1.82,.86],[.75,.95],[-1.88,.98]],
   teto:[[-1.78,.97],[.7,.95],[.12,1.42],[-1.45,1.44]]},
- {nome:'Opalão 4.1',preco:55000,cv:260,kg:1200,tr:'T',w:1.76,eixo:[1.575,-1.019],
+ {nome:'Opalão 4.1',preco:55000,nv:4,cv:260,kg:1200,tr:'T',w:1.76,eixo:[1.575,-1.019],
   corpo:[[-2.35,.36],[2.35,.36],[2.38,.8],[2.1,.9],[.6,.95],[-1.4,1.0],[-2.35,.93]],
   teto:[[-1.75,.99],[.55,.95],[-.15,1.36],[-.95,1.36]]},
+ {nome:'Fiat 147',preco:0,nv:0,cv:52,kg:790,tr:'D',w:1.4,eixo:[1.181,-1.029],
+  corpo:[[-1.78,.34],[1.8,.34],[1.82,.62],[1.62,.78],[.65,.88],[-1.76,.9]],
+  teto:[[-1.4,.9],[.6,.9],[.3,1.3],[-1.3,1.3]]},
 ];
 const UPS=[['motor','Motor (preparação)',700],['turbo','Turbo',900],['pneu','Pneu de arrancada',500],
  ['cambio','Câmbio forjado',600],['peso','Alívio de peso',450],['nos','Nitro',650],
  ['escape','Escapamento esportivo',500],['susp','Suspensão esportiva',550],['dif','Diferencial autoblocante',600],['inter','Intercooler',700]];
 const CORES=['#d3222a','#ffd21f','#1565c0','#1b9e4b','#f2f2f2','#17171c','#ff6a00','#8e24aa','#ff4fa3','#00b8d4','#8bc34a','#9aa0a8','#5d4037','#0d2a6b','#7b1530','#f1e3b0','#009688','#555a63','#3949ab','#ffb300'];
-const precoUp=(carro,k,nivel)=>Math.round(UPS.find(u=>u[0]===k)[2]*(nivel+1)*(1+carro*.35)/50)*50;
+const precoUp=(carro,k,nivel)=>Math.round(UPS.find(u=>u[0]===k)[2]*(nivel+1)*(1+(CARROS[carro]?CARROS[carro].nv:carro)*.35)/50)*50;
 const VMARCHA=[13,23,33,43,55];
 function novoEstado(spec){
   const c=CARROS[spec.carro],u=spec.up;
   return {spec,d:0,v:0,r:.15,m:0,boost:0,nos:u.nos?1+u.nos*.7:0,nosOn:false,troca:0,afoga:0,patina:0,calor:0,quebrou:false,largou:false,
    kg:c.kg*(1-u.peso*.06),W:c.cv*(1+u.motor*.18+(u.escape|0)*.05)*735*1.15,turbo:u.turbo*.22*(1+(u.inter|0)*.12),inter:u.inter|0,
-   mu:1.0+u.pneu*.17+(u.susp|0)*.06+spec.carro*.04,tr:(c.tr==='T'?.66:.63)+(u.dif|0)*.025,top:1+u.motor*.04+u.turbo*.04+spec.carro*.025,ttroca:.26-u.cambio*.05};
+   mu:1.0+u.pneu*.17+(u.susp|0)*.06+c.nv*.04,tr:(c.tr==='T'?.66:.63)+(u.dif|0)*.025,top:1+u.motor*.04+u.turbo*.04+c.nv*.025,ttroca:.26-u.cambio*.05};
 }
 const zonaLarga=e=>{const c=.52+e.spec.up.pneu*.04;return [c-.09,c+.09]};
 function largar(e){
@@ -51,7 +54,9 @@ function passo(e,gas,dt){
   e.r=Math.max(e.v/vmax,e.m===0?Math.max(.3,e.r-dt*.9):.15);
   const corte=e.r>=1;
   e.boost=clamp(e.boost+(gas?dt*(.9+e.r):-dt*3),0,1);
-  e.nosOn=e.nosOn&&e.nos>0&&gas;if(e.nosOn)e.nos-=dt;
+  if(e.nosTap){e.nosT=Math.max(0,(e.nosT||0)-dt);e.nosOn=e.nos>0&&gas&&(e.nosT>0||!!e.nosSeg)}   // jogador: cada toque dá uma rajada curta
+  else e.nosOn=e.nosOn&&e.nos>0&&gas;
+  if(e.nosOn)e.nos-=dt;
   let F=0;
   if(gas&&!corte&&e.troca<=0&&!e.quebrou){
     const x=clamp(e.r,0,1),curva=clamp(1-1.35*(x-.88)*(x-.88),.3,1);

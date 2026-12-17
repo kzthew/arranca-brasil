@@ -33,8 +33,9 @@ input,select{background:#22223a;color:#fff;margin-top:8px;user-select:text;-webk
 #hud.on{display:block}
 #ctrl{position:absolute;inset:0;pointer-events:none}
 #ctrl button{position:absolute;margin:0;padding:0;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
-#bGas{left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));width:clamp(54px,12vmin,76px);height:clamp(100px,25vmin,156px);border-radius:999px;border:4px solid rgba(255,255,255,.9);background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.05));color:#fff;font-size:11px;font-weight:900;letter-spacing:1px;writing-mode:vertical-rl;box-shadow:0 0 0 3px rgba(0,0,0,.45),inset 0 0 14px rgba(255,255,255,.25)}
-#bGas:active{background:linear-gradient(rgba(120,255,160,.6),rgba(120,255,160,.18))}
+#bGas{left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));width:clamp(58px,13vmin,84px);height:clamp(110px,28vmin,170px);border-radius:16px;border:4px solid rgba(255,255,255,.95);background:linear-gradient(90deg,transparent 38%,rgba(255,255,255,.95) 38%,rgba(255,255,255,.95) 44%,transparent 44%,transparent 56%,rgba(255,255,255,.95) 56%,rgba(255,255,255,.95) 62%,transparent 62%);background-size:100% 76%;background-position:center;background-repeat:no-repeat;color:transparent;font-size:0;box-shadow:0 0 14px rgba(255,255,255,.75),inset 0 0 12px rgba(255,255,255,.55);position:fixed}
+#bGas::before{content:"";position:absolute;inset:7px;border:3px solid rgba(255,255,255,.9);border-radius:10px;box-shadow:0 0 8px rgba(255,255,255,.6)}
+#bGas:active{border-color:#8dffb0;box-shadow:0 0 18px #8dffb0,inset 0 0 14px rgba(141,255,176,.7)}
 #bNos{left:calc(max(14px,env(safe-area-inset-left,0px)) + clamp(54px,12vmin,76px) + 40px);bottom:max(18px,env(safe-area-inset-bottom,0px));width:clamp(58px,13vmin,82px);height:clamp(58px,13vmin,82px);border-radius:50%;border:0;--p:100%;background:conic-gradient(#2d8cff var(--p),#16233d 0)}
 #bNos::before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ff6a5e,#b3101a 62%,#6d0a10);box-shadow:0 2px 6px #000a,inset 0 0 0 2px rgba(255,255,255,.25)}
 #bNos::after{content:"N";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:italic 900 clamp(24px,6vmin,36px)/1 system-ui,sans-serif;text-shadow:0 2px 0 #0008}
@@ -206,6 +207,7 @@ body:not([data-t=corrida]) #bMus{display:none}
 <script src="chevette.js"></script>
 <script src="fusca.js"></script>
 <script src="uno.js"></script>
+<script src="f147.js"></script>
 <script src="opala.js"></script>
 <script src="golf.js"></script>
 <script src="jogo.js"></script>

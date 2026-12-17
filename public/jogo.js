@@ -15,9 +15,12 @@ void main(){vec3 w=p+off;vec3 q=w-cp;float x=q.x*rot.x-q.z*rot.y,z1=q.x*rot.y+q.
 float y=q.y*rot.z-z1*rot.w,z=z1*rot.z+q.y*rot.w;
 float N=.3,F=500.;gl_Position=vec4(x*proj.x+dx*z,y*proj.y+proj.z*z,z*(F+N)/(F-N)-2.*F*N/(F-N),z);
 vn=n;vw=w;vc=c;vm=m;vz=z;vuv=uv;}`;
-const FS=`precision mediump float;varying vec3 vn,vw;varying vec4 vc;varying float vm,vz;uniform mediump vec3 cp;uniform sampler2D tex;uniform float usaTex;uniform float ref;uniform vec3 tinta;uniform vec3 acv;varying vec2 vuv;
+const FS=`precision mediump float;varying vec3 vn,vw;varying vec4 vc;varying float vm,vz;uniform mediump vec3 cp;uniform sampler2D tex;uniform float usaTex;uniform float ref;uniform vec3 tinta;uniform vec3 acv;uniform float vp;varying vec2 vuv;
 void main(){vec3 cor=vc.rgb;float k=0.;float G=1.,P=0.,C=0.;
-if(usaTex>.5){vec3 t=texture2D(tex,vuv).rgb;k=texture2D(tex,vuv+vec2(0.,.5)).r;if(k>.5){G=acv.x;P=acv.y;C=acv.z;}
+float al=vc.a;
+if(usaTex>.5){vec3 t=texture2D(tex,vuv).rgb;vec3 mk=texture2D(tex,vuv+vec2(0.,.5)).rgb;k=mk.r;float vid=step(.5,mk.g)*step(mk.r,.3);
+ if(vp<.5&&vid>.5)discard;if(vp>.5){if(vid<.5)discard;al=.36;}
+ if(k>.5){G=acv.x;P=acv.y;C=acv.z;}
  float l=dot(t,vec3(.3,.59,.11));t=mix(t,tinta*clamp(l/ref,.7,1.25),k);cor=t;}
 vec3 base=cor;
 if(vm<1.5){vec3 n=normalize(vn),v=normalize(cp-vw);if(dot(n,v)<0.)n=-n;
@@ -31,14 +34,14 @@ else if(vm>2.5){vec3 n=normalize(vn),v=normalize(cp-vw);if(dot(n,v)<0.)n=-n;vec3
  float band=.5+.5*sin(vw.y*34.+r.z*6.+r.y*9.);
  cor=mix(vec3(.26,.28,.35),vec3(1.),smoothstep(.2,.75,band));cor*=mix(vec3(1.),base,.85);cor+=pow(max(dot(reflect(-normalize(vec3(.45,.8,-.4)),n),v),0.),20.)*.5;}
 float nevoa=clamp((vz-55.)/190.,0.,.85);cor=mix(cor,vec3(.22,.12,.22),nevoa);
-gl_FragColor=vec4(cor*vc.a,vc.a);}`;
+gl_FragColor=vec4(cor*al,al);}`;
 let prog,buf,loc={},uni={};
 if(gl){
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
   prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
   buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   for(const [n,t,o] of [['p',3,0],['n',3,3],['c',4,6],['m',1,10]]){const l=gl.getAttribLocation(prog,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,t,gl.FLOAT,false,44,o*4)}
-  for(const n of ['dx','cp','rot','proj','off','tex','usaTex','tinta','ref','acv'])uni[n]=gl.getUniformLocation(prog,n);
+  for(const n of ['dx','cp','rot','proj','off','tex','usaTex','tinta','ref','acv','vp'])uni[n]=gl.getUniformLocation(prog,n);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.BLEND);
 }
 redim();
@@ -77,7 +80,8 @@ function desenhar(){
   for(const [l,escreve] of [[L.chao,false],[L.solido,true],[L.brilho,false]]){
     if(l.length){gl.depthMask(escreve);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(l),gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLES,0,l.length/11)}
     l.length=0
-    if(escreve)desenharMalhas()}
+    if(escreve)desenharMalhas(0)}
+  desenharMalhas(1);
 }
 /* modelos com textura: malha fixa na placa de vídeo */
 function criaMalha(M){
@@ -94,23 +98,24 @@ function criaMalha(M){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);m.tex=t};
   img.src=M.tex;return m;
 }
-const MALHA_FUSCA=criaMalha(FUSCA),MALHA_UNO=criaMalha(UNO),MALHA_OPALA=criaMalha({...OPALA,...OPALA.blocos[0]}),MALHAS_GOLF=GOLF.blocos.map(b=>criaMalha({...GOLF,...b}));
-function desenharMalhas(){
+const MALHA_FUSCA=criaMalha(FUSCA),MALHA_UNO=criaMalha(UNO),MALHA_147=criaMalha(F147),MALHA_OPALA=criaMalha({...OPALA,...OPALA.blocos[0]}),MALHAS_GOLF=GOLF.blocos.map(b=>criaMalha({...GOLF,...b}));
+function desenharMalhas(passe){
   if(!malhas.length)return;
   const A=n=>gl.getAttribLocation(prog,n),P=A('p'),N=A('n'),C=A('c'),M=A('m'),U=A('uv');
-  gl.depthMask(true);gl.enableVertexAttribArray(U);
+  gl.depthMask(!passe);gl.uniform1f(uni.vp,passe?1:0);gl.enableVertexAttribArray(U);
   gl.disableVertexAttribArray(C);gl.disableVertexAttribArray(M);gl.vertexAttrib4f(C,1,1,1,1);gl.vertexAttrib1f(M,1);
   gl.uniform1f(uni.usaTex,1);
   for(const m of malhas){const M2=m.malha;if(!M2.tex)continue;
     gl.bindBuffer(gl.ARRAY_BUFFER,M2.buf);gl.bindTexture(gl.TEXTURE_2D,M2.tex);gl.uniform1f(uni.ref,M2.ref);
     gl.vertexAttribPointer(P,3,gl.FLOAT,false,32,0);gl.vertexAttribPointer(N,3,gl.FLOAT,false,32,12);gl.vertexAttribPointer(U,2,gl.FLOAT,false,32,24);
     const c=rgba(m.cor);gl.uniform3f(uni.tinta,c[0],c[1],c[2]);{const A=ACABS[m.acab|0]||ACABS[0];gl.uniform3f(uni.acv,A[0],A[1],A[2])}gl.uniform3f(uni.off,m.x,m.y,m.z);if(M2.idx){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,M2.idx);gl.drawElements(gl.TRIANGLES,M2.n,gl.UNSIGNED_SHORT,0)}else gl.drawArrays(gl.TRIANGLES,0,M2.n)}
-  malhas.length=0;gl.uniform1f(uni.usaTex,0);gl.uniform3f(uni.off,0,0,0);
+  if(passe)malhas.length=0;gl.uniform1f(uni.vp,0);gl.depthMask(true);gl.uniform1f(uni.usaTex,0);gl.uniform3f(uni.off,0,0,0);
   // volta ao formato das listas dinâmicas
   gl.disableVertexAttribArray(U);gl.enableVertexAttribArray(C);gl.enableVertexAttribArray(M);gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   for(const [n,t,o] of [[P,3,0],[N,3,3],[C,4,6],[M,1,10]])gl.vertexAttribPointer(n,t,gl.FLOAT,false,44,o*4);
 }
 function fusca(spec,X,Y,Z,giro,e){
+  motorista(X,Y,Z,FUSCA.vidro);
   for(const z of FUSCA.eixo)for(const l of [-1,1])roda(X+l*FUSCA.bitola,FUSCA.raio,Z+z,l,spec.roda,giro,FUSCA.raio);
   malhas.push({x:X,y:Y,z:Z,cor:spec.cor,malha:MALHA_FUSCA});
   const tz=Z-2.05,fz=Z+2.05;
@@ -122,6 +127,7 @@ function fusca(spec,X,Y,Z,giro,e){
   if(spec.asa)asaTipo(spec,X,Z-1.62,1.22+Y,1.4,.3,.4);
 }
 function golf(spec,X,Y,Z,giro,e){
+  motorista(X,Y,Z,GOLF.vidro);
   for(const z of GOLF.eixo)for(const l of [-1,1])roda(X+l*GOLF.bitola,GOLF.raio,Z+z,l,spec.roda,giro,GOLF.raio);
   for(const m of MALHAS_GOLF)malhas.push({x:X,y:Y,z:Z,cor:spec.cor,malha:m});
   const tz=Z-2.15,fz=Z+2.15;
@@ -133,6 +139,7 @@ function golf(spec,X,Y,Z,giro,e){
   if(spec.asa)asaTipo(spec,X,Z-1.98,1.30+Y,1.4,.2,.5);
 }
 function opala(spec,X,Y,Z,giro,e){
+  motorista(X,Y,Z,OPALA.vidro);
   for(const z of OPALA.eixo)for(const l of [-1,1])roda(X+l*OPALA.bitola,OPALA.raio,Z+z,l,spec.roda,giro,OPALA.raio);
   malhas.push({x:X,y:Y,z:Z,cor:spec.cor,malha:MALHA_OPALA});
   const tz=Z-2.3,fz=Z+2.3;
@@ -143,7 +150,32 @@ function opala(spec,X,Y,Z,giro,e){
   }
   if(spec.asa)asaTipo(spec,X,Z-2.05,1.12+Y,1.5,.25,.5);
 }
+/* motorista: silhueta toda preta sentada, vista pelo vidro transparente */
+function motorista(X,Y,Z,v){
+  if(!v)return;
+  const z0=v[0],z1=v[1],y0=v[2],y1=v[3],hz=z1-(z1-z0)*.34,hy=y0+(y1-y0)*.56,P='#040405',B='#1b1c21';
+  const cab=[];for(let i=0;i<10;i++){const a=i/10*6.283;cab.push([Math.cos(a)*.105,Math.sin(a)*.115])}
+  prisma(cab,.2,X,Z+hz,Y+hy,P,null,0);                                                              // cabeça
+  prisma([[-.07,-.09],[.06,-.09],[.05,-.17],[-.05,-.17]],.12,X,Z+hz,Y+hy,P,null,0);                     // pescoço
+  prisma([[-.12,-.15],[.1,-.15],[.15,-.55],[-.22,-.58]],.34,X,Z+hz,Y+hy,P,null,0);                      // tronco
+  prisma([[0,-.2],[.13,-.24],[.38,-.36],[.37,-.44],[.1,-.36],[-.02,-.32]],.1,X,Z+hz,Y+hy,P,null,0);     // braço
+  prisma([[-.34,-.6],[-.22,-.6],[-.2,.02],[-.32,.02]],.4,X,Z+hz,Y+hy,B,null,0);                         // encosto do banco
+  prisma([[.34,-.32],[.4,-.34],[.46,-.5],[.4,-.5]],.3,X,Z+hz,Y+hy,B,null,0);                            // volante
+}
+function f147(spec,X,Y,Z,giro,e){
+  motorista(X,Y,Z,F147.vidro);
+  for(const z of F147.eixo)for(const l of [-1,1])roda(X+l*F147.bitola,F147.raio,Z+z,l,spec.roda,giro,F147.raio);
+  malhas.push({x:X,y:Y,z:Z,cor:spec.cor,malha:MALHA_147});
+  const tz=Z-1.8,fz=Z+1.8;
+  for(const l of [-1,1]){
+    if(cam.z<tz)brilho(X+l*.5,Y+.72,tz-.03,.26,'#ff2020',.4);
+    brilho(X+l*.5,Y+.62,fz+.03,.32,'#fff2b0',.35);
+    if(e&&e.nosOn){const x=X+l*.4,k=.5+Math.random()*.7;poli([[x-.08,.34,tz],[x+.08,.34,tz],[x,.34,tz-k]],'#4fd8ff',2);brilho(x,.34,tz-.3,.35,'#40b0ff',.8)}
+  }
+  if(spec.asa)asaTipo(spec,X,Z-1.6,1.3+Y-.1,1.2,.14,.4,true);
+}
 function uno(spec,X,Y,Z,giro,e){
+  motorista(X,Y,Z,UNO.vidro);
   for(const z of UNO.eixo)for(const l of [-1,1])roda(X+l*UNO.bitola,UNO.raio,Z+z,l,spec.roda,giro,UNO.raio);
   malhas.push({x:X,y:Y,z:Z,cor:spec.cor,malha:MALHA_UNO});
   const tz=Z-1.88,fz=Z+1.88;
@@ -245,6 +277,7 @@ function carro0(spec,X,Z,e){
   if(spec.carro===0){fusca(spec,X,Y+.05,Z,giro,e);return}
   if(spec.carro===3){golf(spec,X,Y+.05,Z,giro,e);return}
   if(spec.carro===4){opala(spec,X,Y+.05,Z,giro,e);return}
+  if(spec.carro===5){f147(spec,X,Y+.05,Z,giro,e);return}
   if(spec.carro===1){uno(spec,X,Y+.05,Z,giro,e);return}
   if(spec.carro===2){chevette(spec,X,Y+.05,Z,giro,e);return}
   c.eixo.forEach(z=>{for(const l of [-1,1])roda(X+l*(h-.06),.34,Z+z,l,spec.roda,giro)});
@@ -292,12 +325,13 @@ function carro0(spec,X,Z,e){
 const PARTES=CHEVETTE.partes.map(p=>{const b=atob(p.d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
   return {...p,v:Float32Array.from(new Int16Array(u.buffer),n=>n/1000)}});
 function chevette(spec,X,Y,Z,giro,e){
+  motorista(X,Y,Z,CHEVETTE.vidro);
   for(const z of CHEVETTE.eixo)for(const l of [-1,1])roda(X+l*CHEVETTE.bitola,CHEVETTE.raio,Z+z,l,spec.roda,giro,CHEVETTE.raio);
   const s=L.solido;
   for(const p of PARTES){
     if(p.asa&&!spec.asa)continue;
-    const c=rgba(p.c==='pintura'?spec.cor:p.c),v=p.v;
-    for(let i=0;i<v.length;i+=6)s.push(v[i]+X,v[i+1]+Y,v[i+2]+Z,v[i+3],v[i+4],v[i+5],c[0],c[1],c[2],1,p.m);
+    const c=rgba(p.c==='pintura'?spec.cor:p.c),v=p.v,vid=p.c==='#152338',d=vid?L.brilho:s;   // vidro: translúcido, depois do resto
+    for(let i=0;i<v.length;i+=6)d.push(v[i]+X,v[i+1]+Y,v[i+2]+Z,v[i+3],v[i+4],v[i+5],c[0],c[1],c[2],vid?.36:1,p.m);
   }
   const tz=Z-2.04,fz=Z+2.04;
   for(const l of [-1,1]){
@@ -406,7 +440,7 @@ function letreiro(dist){
 /* ---------- SOM ---------- */
 let ac,motorBufs={},motor=null,contBuf=null;
 // cada carro usa um loop do pacote de sons e uma faixa de frequência (Hz) entre marcha lenta e giro máximo
-const CAR_SOM=[['kart',70,230],['turbo',65,240],['cruise',60,200],['v6',90,290],['v8',120,330]];   // Fusca, Uno Turbo, Chevette, Golf GTI, Opalão
+const CAR_SOM=[['kart',70,230],['turbo',65,240],['cruise',60,200],['v6',90,290],['v8',120,330],['kart',70,230]];   // Fusca, Uno Turbo, Chevette, Golf GTI, Opalão, Fiat 147
 const BASE_HZ={kart:130,turbo:120,cruise:86,v6:189,v8:320,idle:28};
 function b64buf(t){const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 function somIni(){
@@ -415,9 +449,9 @@ function somIni(){
     ac.decodeAudioData(b64buf(SOM_CONTAGEM),b=>{contBuf=b},()=>{});
     for(const k in SONS_MOTOR)ac.decodeAudioData(b64buf(SONS_MOTOR[k]),b=>{motorBufs[k]=b},()=>{})}catch(e){ac=null}
 }
-function somContagem(){   // o último bipe (VAI) do arquivo cai 3,06 s depois do início
+function somContagem(){   // o VAI do arquivo cai 5,6 s depois do início
   if(!ac||!contBuf)return;R.cont=true;
-  const t0=(R.verde-agora())/1000-3.06,s=ac.createBufferSource();s.buffer=contBuf;s.connect(ac.destination);
+  const t0=(R.verde-agora())/1000-5.6,s=ac.createBufferSource();s.buffer=contBuf;s.connect(ac.destination);
   if(t0>=0)s.start(ac.currentTime+t0);else if(-t0<contBuf.duration)s.start(0,-t0)}
 function motorPara(){if(motor){for(const n of [motor.a,motor.i]){try{n.s.stop();n.s.disconnect();n.g.disconnect()}catch(e){}}motor=null}}
 function motorLiga(carro){
@@ -516,10 +550,10 @@ function garagem(){
   $('grana').textContent=reais(conta.grana);
   $('gTit').textContent=T(sala?'SALA':{carro:'VEÍCULO',tunar:'TUNAR',visual:'VISUAL',corrida:'CORRIDA'}[aba]);
   $('codigo').textContent=sala?sala.cod:'';
-  $('cartas').innerHTML=CARROS.map((c,i)=>{const t=conta.donos.includes(i);
+  $('cartas').innerHTML=CARROS.map((c,i)=>i).sort((a,b)=>CARROS[a].preco-CARROS[b].preco||a-b).map(i=>{const c=CARROS[i],t=conta.donos.includes(i);
     return `<button class="carta ${i===olhando?'sel':''} ${t?'':'bloq'}" data-i="${i}"><b>${c.nome}</b><span>${c.cv} cv · ${c.kg} kg</span><em>${t?T(i===conta.carro?'EM USO':'SEU'):reais(c.preco)}</em></button>`}).join('');
   const sel=$('cartas').querySelector('.sel');if(sel&&aba==='carro')sel.scrollIntoView({inline:'center',block:'nearest'});
-  const cvE=Math.round(car.cv*(1+(up.motor||0)*.18)),kgE=Math.round(car.kg*(1-(up.peso||0)*.06)),mu=1+(up.pneu||0)*.17+olhando*.04;
+  const cvE=Math.round(car.cv*(1+(up.motor||0)*.18)),kgE=Math.round(car.kg*(1-(up.peso||0)*.06)),mu=1+(up.pneu||0)*.17+CARROS[olhando].nv*.04;
   const mxCv=Math.max(...CARROS.map(c=>c.cv))*1.6,mxKg=Math.max(...CARROS.map(c=>c.kg));
   const linha=(n,p,v)=>`<div class="stat"><span>${n}</span><div class="barra"><i style="width:${Math.round(Math.max(4,Math.min(100,p*100)))}%"></i></div><b>${v}</b></div>`;
   $('stats').innerHTML=linha(T('Potência'),cvE/mxCv,cvE+' cv')+linha(T('Leveza'),1.15-kgE/mxKg,kgE.toLocaleString('pt-BR')+' kg')+linha(T('Aderência'),mu/1.8,T(car.tr==='T'?'traseira':'dianteira'));
@@ -598,7 +632,7 @@ $('bMenuRes').onclick=()=>{envia({t:'sairSala'});sala=null;ir('menu')};
 function comeca(m){
   const meu={...m.eu,obj:meuObj},em=m.em-offset;
   eu=novoEstado(meu);rival=novoEstado(m.rival);ultimoResultado=null;
-  R={dist:m.dist,aposta:m.aposta,cpu:m.cpu,arvore:em,verde:em+2000+m.espera,t:agora(),acc:0,fim:false,rt:0,queimou:false,envio:0};
+  R={dist:m.dist,aposta:m.aposta,cpu:m.cpu,arvore:em,verde:em+5700,t:agora(),acc:0,fim:false,rt:0,queimou:false,envio:0};
   gas=false;fumaca=[];diz('');ir('corrida');
 }
 function acaoMarcha(){
@@ -686,16 +720,16 @@ function hud(){
   g.beginPath();g.arc(bx+3+(bw-6)*p1,by+bh/2,bh*.4,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=1.5;g.strokeStyle='#1a64c8';g.stroke();
   const fx=W-30*u,q=4*u;for(let i=0;i<4;i++)for(let j=0;j<3;j++){g.fillStyle=(i+j)%2?'#111':'#fff';g.fillRect(fx+i*q,by+j*q-1,q,q)}
   let y=by+bh+24*u;
-  if(R.aposta){txt(T('Aposta de {v}',{v:reais(R.aposta)}),W/2,y,14*u,'#dfe9ff',null,false,3);y+=19*u}
+  if(R.aposta){txt(T('Aposta de {v}',{v:reais(R.aposta)}),W/2,by+bh+34*u,26*u,'#ffffff',null,false,4)}
   const falta=Math.max(0,R.dist-eu.d),gap=rival.d-eu.d;
   txt(T('Faltam {n} m',{n:falta.toFixed(0)}),10,by+bh+24*u,12*u,'#fff','left',false,3);
   txt(`${rival.spec.nome} ${gap>=0?'+':'−'}${Math.abs(gap).toFixed(1)} m`,10,by+bh+44*u,12*u,gap>0?'#ffa89d':'#a6e8ff','left',false,3);
   // contagem regressiva no carro
   const [cx0,cy0]=tela2d(paraCam([2.6,.62,eu.d]));
   let big='';
-  if(dt>=0&&dt<900)big='VAI!';else if(dt<0&&dt>=-1000)big='1';else if(dt<-1000&&dt>=-2000)big='2';else if(dt<-2000&&dt>=-3000)big='3';
+  if(dt>=0&&dt<900)big='VAI!';else if(dt<0&&dt>=-1250)big='1';else if(dt<-1250&&dt>=-3000)big='2';else if(dt<-3000&&dt>=-4750)big='3';
   if(!R.cont&&dt<0)somContagem();
-  if(big){const fr=big==='VAI!'?dt/900:((dt+3000)%1000)/1000,esc=1+.28*(1-fr)**2;
+  if(big){const fr=big==='VAI!'?dt/900:(dt<-3000?(dt+4750)/1750:dt<-1250?(dt+3000)/1750:(dt+1250)/1250),esc=1+.28*(1-fr)**2;
     g.save();g.translate(cx0,cy0);g.scale(esc,esc);txt(big==='VAI!'?T('VAI!'):big,0,0,(big==='VAI!'?86:120)*u,big==='VAI!'?'#fff':'#ffe08a',null,true,7);g.restore()}
   if(!eu.largou&&dt<900&&!R.queimou){const e=W<560,hy=e?by+bh+80*u:y+2*u;
     if(e){txt(T('Segure o acelerador até a faixa verde'),W/2,hy,13*u,'#ffe08a',null,false,3);txt(T('e o carro larga sozinho no VAI!'),W/2,hy+16*u,13*u,'#ffe08a',null,false,3)}
@@ -705,7 +739,7 @@ function hud(){
   if(!a&&eu.quebrou)a='ESTOUROU O MOTOR!';
   if(a){const bom=/PERFEIT|EXCELENTE/.test(a),med=/MÉDIA/.test(a),mau=/RUIM|PATIN|AFOG|QUEIM|NÃO|ESTOUR/.test(a);
     txt(T(bom?'EXCELENTE':a),cx0+W*.16,cy0+10*u,(bom?30:26)*u,bom?'#fff':med?'#ffd21f':mau?'#ff6b5e':'#ffd21f',null,true,5)}
-  if(eu.largou&&eu.m===0&&!R.fim&&!a&&dt<6000)txt(T('Toque no + com o ponteiro na faixa verde'),W/2,y+2*u,13*u,'#ffe08a',null,false,3);
+  if(eu.largou&&eu.m===0&&!R.fim&&!a&&dt<6000)txt(T('Toque no + com o ponteiro na faixa verde'),W/2,by+bh+(R.aposta?62:30)*u,13*u,'#ffe08a',null,false,3);
   medidor(zonaLarga(eu));
   // botões
   const nm=eu.spec.up.nos?1+eu.spec.up.nos*.7:0;
@@ -733,18 +767,18 @@ function quadro(){
     const a=t/4500+.6,r=7,alvoZ=24;
     cam={x:Math.sin(a)*r,y:2.3,z:alvoZ-Math.cos(a)*r,yaw:-a,pitch:-.22,f:Math.min(W*(retrato?1.15:.8),H*1.1),cy:H*(tela==='garagem'&&W<H*1.1&&W<900?.19:.5),dx:tela==='garagem'&&W>=H*1.1?-W*.2:0};
     cenario(201);
-    carro(conta?(tela==='garagem'?meuSpec():(olhando=conta.carro,meuSpec())):{carro:0,cor:'#1565c0',roda:0,asa:0,neon:1,up:{}},0,alvoZ,null);
+    carro(conta?(tela==='garagem'?meuSpec():(olhando=conta.carro,meuSpec())):{carro:5,cor:'#1565c0',roda:0,asa:0,neon:1,up:{}},0,alvoZ,null);
     desenhar();
   }
   requestAnimationFrame(quadro);
 }
 /* ---------- CONTROLES ---------- */
-const nitro=()=>{if(tela==='corrida'&&eu&&eu.largou&&eu.nos>0)eu.nosOn=true};
+const nitro=()=>{if(tela==='corrida'&&eu&&eu.largou&&eu.nos>0){eu.nosTap=true;eu.nosT=.4;eu.nosSeg=true}},nitroSolta=()=>{if(eu)eu.nosSeg=false};
 const bg=$('bGas');
 bg.onpointerdown=e=>{e.preventDefault();gas=true;try{bg.setPointerCapture(e.pointerId)}catch(x){}};
 bg.onpointerup=bg.onpointercancel=bg.onlostpointercapture=()=>gas=false;
 $('bMarcha').onpointerdown=e=>{e.preventDefault();acaoMarcha()};
-$('bNos').onpointerdown=e=>{e.preventDefault();nitro()};
+$('bNos').onpointerdown=e=>{e.preventDefault();nitro()};for(const ev of ['pointerup','pointerleave','pointercancel'])$('bNos').addEventListener(ev,nitroSolta);
 addEventListener('keydown',e=>{
   if(tela!=='corrida')return;
   if(['ArrowUp','KeyW','Space'].includes(e.code))e.preventDefault();
@@ -752,7 +786,7 @@ addEventListener('keydown',e=>{
   if(!e.repeat&&(e.code==='Space'||e.code==='ShiftLeft'||e.code==='ShiftRight'))acaoMarcha();
   if(e.code==='KeyN')nitro();
 });
-addEventListener('keyup',e=>{if(e.code==='ArrowUp'||e.code==='KeyW')gas=false});
+addEventListener('keyup',e=>{if(e.code==='ArrowUp'||e.code==='KeyW')gas=false;if(e.code==='KeyN')nitroSolta()});
 addEventListener('blur',()=>gas=false);
 addEventListener('contextmenu',e=>e.preventDefault());
 if(!window.NUVEM)conectar();requestAnimationFrame(quadro);

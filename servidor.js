@@ -53,7 +53,7 @@ const apostaValida=v=>Number.isInteger(v)&&v>=0&&v<=1e6;
 function largada(s){
   const nomes=s.j.map(w=>w.nome),espera=crypto.randomInt(1200),em=Date.now()+1500;
   s.pronto=[false,false];
-  const R=s.corrida={nomes,socks:[...s.j],verde:em+2000+espera,dist:s.dist,aposta:s.aposta,res:[null,null],specs:nomes.map(n=>specDe(contas[n]))};
+  const R=s.corrida={nomes,socks:[...s.j],verde:em+5700,dist:s.dist,aposta:s.aposta,res:[null,null],specs:nomes.map(n=>specDe(contas[n]))};
   if(s.cpu){ // o resultado da CPU é calculado aqui, o jogo só repete
     const eu=R.specs[0],cp=F.criaCpu(eu,s.dist,Math.random),up=cp.up;
     const spec={nome:['Zé do Turbo','Marquinhos AP','Dona Cida','Juninho 2T'][crypto.randomInt(4)],carro:cp.carro,cor:F.CORES[1+crypto.randomInt(F.CORES.length-1)],roda:crypto.randomInt(13),est:crypto.randomInt(5),aro:crypto.randomInt(4),freio:crypto.randomInt(5),faixa:crypto.randomInt(5),asa:crypto.randomInt(5),asaC:crypto.randomInt(6),neon:crypto.randomInt(8),up};
@@ -83,7 +83,7 @@ function fechar(s){
     const c=contas[R.nomes[i]],meu=i?-v:v,r=R.res[i];
     // sem aposta: prêmio da pista. Com aposta: ganha ou perde o valor.
     let delta=meu*R.aposta;
-    if(!R.aposta&&!ruim(r))delta=meu>0?(s.cpu?600+c.carro*250:500):150;
+    if(!R.aposta&&!ruim(r))delta=meu>0?(s.cpu?600+F.CARROS[c.carro].nv*250:500):150;
     delta=Math.max(delta,-c.grana);c.grana+=delta;
     if(meu>0)c.vit++;if(meu<0)c.der++;
     const ws=R.socks[i];
@@ -101,7 +101,7 @@ const OPS={
     if(s.length<6||s.length>60)return erro(ws,'A senha precisa de pelo menos 6 caracteres.');
     const k=n.toLowerCase();if(contas[k])return erro(ws,'Esse nome já existe.');
     const sal=crypto.randomBytes(16).toString('hex');
-    contas[k]={nome:n,sal,hash:hashSenha(s,sal),grana:1500,carro:0,donos:[0],ups:{0:semUps()},cor:'#1565c0',roda:0,asa:0,neon:0,vit:0,der:0};
+    contas[k]={nome:n,sal,hash:hashSenha(s,sal),grana:1500,carro:5,donos:[5],ups:{5:semUps()},cor:'#1565c0',roda:0,asa:0,neon:0,vit:0,der:0};
     gravar();logar(ws,k);
   },
   entrar(ws,m){
@@ -176,7 +176,7 @@ function mensagem(ws,m){
 }
 
 /* ---- arquivos ---- */
-const TIPOS={'/':['index.html','text/html'],'/fisica.js':['fisica.js','text/javascript'],'/idioma.js':['idioma.js','text/javascript'],'/motores.js':['motores.js','text/javascript'],'/contagem.js':['contagem.js','text/javascript'],'/fundo.js':['fundo.js','text/javascript'],'/jogo.js':['jogo.js','text/javascript'],'/chevette.js':['chevette.js','text/javascript'],'/fusca.js':['fusca.js','text/javascript'],'/uno.js':['uno.js','text/javascript'],'/golf.js':['golf.js','text/javascript'],'/opala.js':['opala.js','text/javascript']};
+const TIPOS={'/':['index.html','text/html'],'/fisica.js':['fisica.js','text/javascript'],'/idioma.js':['idioma.js','text/javascript'],'/motores.js':['motores.js','text/javascript'],'/contagem.js':['contagem.js','text/javascript'],'/fundo.js':['fundo.js','text/javascript'],'/jogo.js':['jogo.js','text/javascript'],'/chevette.js':['chevette.js','text/javascript'],'/fusca.js':['fusca.js','text/javascript'],'/uno.js':['uno.js','text/javascript'],'/f147.js':['f147.js','text/javascript'],'/golf.js':['golf.js','text/javascript'],'/opala.js':['opala.js','text/javascript']};
 const AUDIO={'.mp3':'audio/mpeg','.m4a':'audio/mp4','.ogg':'audio/ogg','.wav':'audio/wav'};
 const arqMusica=()=>{for(const e in AUDIO){const f=path.join(__dirname,'public','musica'+e);if(fs.existsSync(f))return [f,AUDIO[e],e]}return null};
 const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0],a=TIPOS[u];
