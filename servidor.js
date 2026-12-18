@@ -194,7 +194,8 @@ const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0],a=TIPOS[u];
 function quadro(op,dados){const n=dados.length,h=n<126?Buffer.from([128|op,n]):n<65536?Buffer.from([128|op,126,n>>8,n&255]):null;return Buffer.concat([h,dados])}
 srv.on('upgrade',(q,sock)=>{
   const k=q.headers['sec-websocket-key'],origem=q.headers.origin;
-  if(!k||(origem&&new URL(origem).host!==q.headers.host))return sock.destroy();
+  const ORIG_OK=['appassets.androidplatform.net'];   // o app Android (APK) abre o jogo nesse endereço
+  if(!k||(origem&&new URL(origem).host!==q.headers.host&&!ORIG_OK.includes(new URL(origem).host)))return sock.destroy();
   sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+
     crypto.createHash('sha1').update(k+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64')+'\r\n\r\n');
   sock.setNoDelay(true);

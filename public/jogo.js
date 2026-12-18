@@ -480,7 +480,7 @@ const CREDITO_MUS='Tribo da Periferia';
 function usaMusica(url){musEl=document.createElement('audio');musEl.loop=true;musEl.preload='auto';musEl.src=url;musCustom=true;$('bMus').style.display='';textoMus();
   for(const id of ['credTag','credTag2'])$(id).textContent='♪ '+CREDITO_MUS}
 textoMus();
-if(window.NUVEM){if(window.MUSICA_URL)usaMusica(window.MUSICA_URL)}else fetch('/api/musica').then(r=>r.json()).then(j=>{if(j&&j.url)usaMusica(j.url)}).catch(()=>{});
+if(window.NUVEM||window.SERVIDOR){if(window.MUSICA_URL)usaMusica(window.MUSICA_URL)}else fetch('/api/musica').then(r=>r.json()).then(j=>{if(j&&j.url)usaMusica(j.url)}).catch(()=>{});
 for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{somIni();if(musCustom&&musOn&&musEl&&musEl.paused)musEl.play().catch(()=>{})},true);
 function espirro(){ // válvula de alívio
   if(!ac)return;const n=ac.sampleRate*.3,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
@@ -506,8 +506,9 @@ const diz=(t,ms=900)=>{aviso={t,ate:agora()+ms}};
 function msg(t){const id={login:'msgLogin',menu:'msgMenu',garagem:'msgSala',res:'msgRes'}[tela];if(id)$(id).textContent=T(t);else diz(t,2000)}
 
 function conectar(){
-  if(location.protocol==='file:'){$('msgLogin').textContent=T('Este jogo precisa do servidor: rode "node servidor.js" e abra o endereço que ele mostrar.');return}
-  const s=soquete=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+  if(!window.SERVIDOR&&location.protocol==='file:'){$('msgLogin').textContent=T('Este jogo precisa do servidor: rode "node servidor.js" e abra o endereço que ele mostrar.');return}
+  if(window.SERVIDOR)$('msgLogin').textContent=T('Conectando ao servidor… na primeira vez pode levar 1 minuto.');
+  const s=soquete=new WebSocket(window.SERVIDOR||((location.protocol==='https:'?'wss://':'ws://')+location.host));
   s.onopen=()=>{melhorPing=1e9;$('msgLogin').textContent='';
     for(let i=0;i<6;i++)setTimeout(()=>envia({t:'ping',c:agora()}),i*200);
     if(ler('abr_token'))envia({t:'voltar',token:ler('abr_token'),selo:ler('abr_selo')})};
