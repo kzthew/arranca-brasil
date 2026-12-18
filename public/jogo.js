@@ -382,6 +382,23 @@ function pintaFundo(hz){   // céu estrelado, meio-fio e árvore (parte de cima 
     for(let i=i0;i<=i1;i++){const r=Math.abs(Math.sin(i*12.9898)*43758.5453)%1;if(r<.18)continue;
       const zi=i*9+r*7,sc=.55+((i*7)%5)*.12+r*.15,w=IMGA.naturalWidth*s*sc,h=IMGA.naturalHeight*s*sc,x=W/2+(zi-cam.z)*9-w/2;
       if(x>W||x+w<0)continue;gf.globalAlpha=.8+r*.2;gf.drawImage(IMGA,x,base-h+3*s*sc,w,h)}gf.globalAlpha=1}}
+let gCache=null,gCk='';
+function cenarioGaragem(gy){   // parede de tijolos cinza, faixa azul, piso de concreto e terra, como numa oficina
+  const k=W+'x'+H+'x'+Math.round(gy);
+  if(gCk!==k){gCk=k;const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d');
+    c.fillStyle='#2b2b30';c.fillRect(0,0,W,H);
+    const bh=Math.max(18,H*.058),bw=bh*2.5,azul0=gy-bh*5.2;
+    for(let y=-bh,r=0;y<gy+2;y+=bh,r++){const az=y>=azul0;
+      for(let x=-(r%2)*bw/2-bw;x<W;x+=bw){const h=Math.abs(Math.sin((x*.013+y*.7)*12.9898)*43758.5453)%1,l=az?(50+h*18):(60+h*20);
+        c.fillStyle=az?`hsl(212,48%,${l*.55}%)`:`hsl(222,6%,${l*.5}%)`;
+        c.beginPath();c.roundRect(x+2,y+2,bw-4,bh-4,bh*.22);c.fill();
+        c.strokeStyle='#0006';c.lineWidth=1.5;c.stroke()}}
+    const sombra=c.createLinearGradient(0,0,0,gy);sombra.addColorStop(0,'#000a');sombra.addColorStop(.4,'#0003');sombra.addColorStop(1,'#0000');c.fillStyle=sombra;c.fillRect(0,0,W,gy);
+    c.fillStyle='#6a6a72';c.fillRect(0,gy,W,H*.07);c.fillStyle='#9a9aa4';c.fillRect(0,gy,W,3);
+    c.fillStyle='#4a2f22';c.fillRect(0,gy+H*.07,W,H);
+    for(let i=0;i<14;i++){const h=Math.abs(Math.sin(i*91.3)*1e4)%1;c.fillStyle='#5b3a2a';c.strokeStyle='#2b180f';c.lineWidth=2;c.beginPath();c.ellipse(W*(i/13)+h*30,gy+H*.07+(H-gy-H*.07)*(.35+.4*((i*7)%3)/3),W*.06,(H-gy)*.12,0,0,7);c.fill();c.stroke()}
+    gCache=o}
+  gf.drawImage(gCache,0,0)}
 function cenario(dist,omite=0){
   const hz=cam.cy+Math.tan(cam.pitch)*cam.f,novo=omite&&fundoOk();
   if(novo)pintaFundo(hz);else{
@@ -549,7 +566,9 @@ function garagem(){
   const tem=conta.donos.includes(olhando),car=CARROS[olhando],up=tem?conta.ups[olhando]:{};
   trocaAba(aba);
   $('grana').textContent=reais(conta.grana);
-  $('gTit').textContent=T(sala?'SALA':{carro:'VEÍCULO',tunar:'TUNAR',visual:'VISUAL',corrida:'CORRIDA'}[aba]);
+  for(const k of ['motor','cambio','turbo','nos','pneu'])$('gp_'+k).innerHTML=[0,1,2].map(i=>`<i class="${i<(up[k]|0)?'on':''}"></i>`).join('');
+  document.documentElement.style.setProperty('--gh',$('gCab').offsetHeight+'px');
+  $('gTit').textContent=T(sala?'SALA':{carro:'VEÍCULO',tunar:'PERFORMANCE',pintar:'PINTAR',cores:'CORES',partes:'PARTES',corrida:'CORRIDA'}[aba]);
   $('codigo').textContent=sala?sala.cod:'';
   $('cartas').innerHTML=CARROS.map((c,i)=>i).sort((a,b)=>CARROS[a].preco-CARROS[b].preco||a-b).map(i=>{const c=CARROS[i],t=conta.donos.includes(i);
     return `<button class="carta ${i===olhando?'sel':''} ${t?'':'bloq'}" data-i="${i}"><b>${c.nome}</b><span>${c.cv} cv · ${c.kg} kg</span><em>${t?T(i===conta.carro?'EM USO':'SEU'):reais(c.preco)}</em></button>`}).join('');
@@ -584,7 +603,7 @@ function garagem(){
   if(sala)$('msgSala').textContent=!r?T('Passe o código para seu amigo')
     :T('{n} · {c} · tem {v} · {s}',{n:r.nome,c:CARROS[r.carro].nome,v:reais(r.grana),s:T(r.pronto?'PRONTO':'na oficina')});
   else $('msgSala').textContent='';
-  $('bVoltar').textContent=T(sala?'Sair da sala':'Menu');
+  $('bVoltar').textContent=T(sala?'Sair da sala':'Voltar');
   const falta=sala&&conta.grana<sala.aposta;
   $('bCorrer').disabled=!tem||(sala&&(!r||sala.eu||falta));
   $('bCorrer').textContent=!sala?T('CORRER COM A CPU'):sala.eu?T('ESPERANDO O RIVAL…'):falta?T('SEM DINHEIRO PARA ESSA APOSTA'):sala.aposta?T('ACEITAR {v} E CORRER',{v:reais(sala.aposta)}):T('ESTOU PRONTO');
@@ -598,7 +617,8 @@ $('bSalaEntrar').onclick=()=>{somIni();const cod=$('codIn').value.trim().toUpper
   olhando=conta.carro;sala=null;aba='corrida';envia({t:'entrarSala',cod})};
 $('bTreino').onclick=()=>{somIni();sala=null;oficina('corrida')};
 $('bVeiculo').onclick=()=>{somIni();sala=null;oficina('carro')};
-$('bTunar').onclick=()=>{somIni();sala=null;oficina('tunar')};
+$('bTunar').onclick=()=>{somIni();sala=null;oficina('pintar')};
+$('gIcones').onclick=e=>{if(e.target.closest('.gIco')){aba='tunar';garagem()}};
 $('bOpcoes').onclick=()=>$('opcoes').classList.add('on');
 $('bFechaOp').onclick=()=>$('opcoes').classList.remove('on');
 $('abas').onclick=e=>{const a=e.target.dataset.a;if(a){aba=a;garagem()}};
@@ -766,15 +786,20 @@ function quadro(){
     somAtualiza(eu,(eu.largou||gas)&&!R.fim);hud();
   } else {
     const a=t/4500+.6,r=7,alvoZ=24;
-    cam={x:Math.sin(a)*r,y:2.3,z:alvoZ-Math.cos(a)*r,yaw:-a,pitch:-.22,f:Math.min(W*(retrato?1.15:.8),H*1.1),cy:H*(tela==='garagem'&&W<H*1.1&&W<900?.19:.5),dx:tela==='garagem'&&W>=H*1.1?-W*.2:0};
-    cenario(201);
+    if(tela==='garagem'){   // oficina: carro de lado, parede de garagem
+      const cab=($('gCab').offsetHeight||90),f=retrato?W*3:Math.min(W*1.5,(H-cab)*4.2),cy=retrato?cab+(H*.5-cab)*.5:cab+(H-cab)*.46;
+      cam={x:14.6,y:.78,z:alvoZ+.2,yaw:-Math.PI/2,pitch:0,f,cy,dx:retrato?0:-W*.2};
+      cenarioGaragem(cy+.78*f/14.6);
+    }else{
+    cam={x:Math.sin(a)*r,y:2.3,z:alvoZ-Math.cos(a)*r,yaw:-a,pitch:-.22,f:Math.min(W*(retrato?1.15:.8),H*1.1),cy:H*.5,dx:0};
+    cenario(201)}
     carro(conta?(tela==='garagem'?meuSpec():(olhando=conta.carro,meuSpec())):{carro:5,cor:'#1565c0',roda:0,asa:0,neon:1,up:{}},0,alvoZ,null);
     desenhar();
   }
   requestAnimationFrame(quadro);
 }
 /* ---------- CONTROLES ---------- */
-const nitro=()=>{if(tela==='corrida'&&eu&&eu.largou&&eu.nos>0){eu.nosTap=true;eu.nosT=.4;eu.nosSeg=true}},nitroSolta=()=>{if(eu)eu.nosSeg=false};
+const nitro=()=>{if(tela==='corrida'&&eu&&eu.largou&&eu.nos>0){eu.nosTap=true;eu.nosT=Math.min(1.2,(eu.nosT||0)+.45);diz(T('NITRO!'),500)}},nitroSolta=()=>{};
 const bg=$('bGas');
 bg.onpointerdown=e=>{e.preventDefault();gas=true;try{bg.setPointerCapture(e.pointerId)}catch(x){}};
 bg.onpointerup=bg.onpointercancel=bg.onlostpointercapture=()=>gas=false;
@@ -785,7 +810,7 @@ addEventListener('keydown',e=>{
   if(['ArrowUp','KeyW','Space'].includes(e.code))e.preventDefault();
   if(e.code==='ArrowUp'||e.code==='KeyW')gas=true;
   if(!e.repeat&&(e.code==='Space'||e.code==='ShiftLeft'||e.code==='ShiftRight'))acaoMarcha();
-  if(e.code==='KeyN')nitro();
+  if(e.code==='KeyN'&&!e.repeat)nitro();
 });
 addEventListener('keyup',e=>{if(e.code==='ArrowUp'||e.code==='KeyW')gas=false;if(e.code==='KeyN')nitroSolta()});
 addEventListener('blur',()=>gas=false);

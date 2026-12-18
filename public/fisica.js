@@ -54,7 +54,7 @@ function passo(e,gas,dt){
   e.r=Math.max(e.v/vmax,e.m===0?Math.max(.3,e.r-dt*.9):.15);
   const corte=e.r>=1;
   e.boost=clamp(e.boost+(gas?dt*(.9+e.r):-dt*3),0,1);
-  if(e.nosTap){e.nosT=Math.max(0,(e.nosT||0)-dt);e.nosOn=e.nos>0&&gas&&(e.nosT>0||!!e.nosSeg)}   // jogador: cada toque dá uma rajada curta
+  if(e.nosTap){e.nosT=Math.max(0,(e.nosT||0)-dt);e.nosOn=e.nos>0&&gas&&e.nosT>0}   // jogador: cada toque dá uma rajada curta
   else e.nosOn=e.nosOn&&e.nos>0&&gas;
   if(e.nosOn)e.nos-=dt;
   let F=0;

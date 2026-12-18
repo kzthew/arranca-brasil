@@ -79,13 +79,8 @@ small{opacity:.65;display:block;margin-top:10px;line-height:1.4}
 @media (orientation:portrait){.mGrade{position:static;transform:none;flex-direction:column;gap:22px;margin:130px auto 0;width:min(86vw,360px)}.mEsq{position:static;margin:34px auto 0;width:min(86vw,360px)}#bTreino{position:static;margin:34px auto 0;display:flex;width:min(86vw,360px)}.mTopo{position:absolute}#menu{overflow:auto;padding-bottom:40px}}
 .modal{position:fixed;inset:0;display:none;background:#000b;z-index:50;padding:14px;overflow:auto}.modal.on{display:block}.modal .painel{margin-top:6vh}
 body:not([data-t=corrida]) #bMus{display:none}
-#garagem .painel{margin-top:34vh;background:#0e0e12f4;border:1px solid #3b3b46;border-radius:6px;max-width:540px}
-.gTopo{display:flex;justify-content:space-between;align-items:center}
 .gTit{font-weight:900;letter-spacing:2px;font-size:18px}
 .moeda{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}.moeda .coin{font-size:22px}
-.abas{display:flex;gap:6px;margin:10px 0}
-.abas button{margin:0;padding:9px 2px;font-size:13px;background:#1c1c24;color:#b9b9c6;border-radius:5px}
-.abas button.sel{background:#ffd21f;color:#111}
 #garagem section{display:none}#garagem section.on{display:block}
 .cartas{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px}
 .carta{flex:0 0 138px;scroll-snap-align:start;margin:0;background:#1b1b24;color:#fff;text-align:left;display:flex;flex-direction:column;gap:3px;padding:10px;border:2px solid transparent;border-radius:7px}
@@ -98,8 +93,26 @@ body:not([data-t=corrida]) #bMus{display:none}
 .upc small{display:block;margin:2px 0 6px;font-size:11px}
 .pips{display:flex;gap:4px}.pips i{width:24px;height:6px;border-radius:3px;background:#3a3a48}.pips i.on{background:#2bd45f}
 .upc button{width:108px;margin:0;padding:9px;flex:none}
-.rodape{display:flex;gap:8px;margin-top:14px}.rodape button{margin:0}.rodape #bVoltar{flex:0 0 32%}
-@media (orientation:landscape){#garagem{padding:10px}#garagem .painel{margin:0 0 0 auto;width:min(56%,540px);max-width:none}}
+#garagem{padding:0;overflow:hidden;--fx:#0c0c10}
+#gCab{position:absolute;left:0;right:0;top:0;z-index:3;background:linear-gradient(#0b0b0fF2,#0b0b0fe6)}
+#gTopo2{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:max(6px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 4px max(10px,env(safe-area-inset-left,0px))}
+#gIcones{display:flex;gap:clamp(6px,2.4vmin,22px)}
+.gIco{margin:0;padding:2px 4px 0;background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:5px;width:auto;border-radius:6px}
+.gIco svg{width:clamp(30px,7.6vmin,58px);height:clamp(30px,7.6vmin,58px);fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.gIco .pips{gap:3px}.gIco .pips i{width:clamp(7px,1.8vmin,12px);height:clamp(10px,2.4vmin,16px);border-radius:3px;background:#3a3a48}.gIco .pips i.on{background:#35e06a;box-shadow:0 0 6px #35e06a99}
+.gIco:active{background:#ffffff18}
+#gTopo2 .moeda{flex-direction:column;gap:0;font-size:clamp(18px,4.6vmin,34px);align-items:center;font-weight:700}#gTopo2 .moeda .coin{font-size:clamp(30px,7.4vmin,56px)}
+.abas{display:flex;gap:0;margin:0;overflow-x:auto;scrollbar-width:none;background:#3a3a3f;clip-path:polygon(2% 0,98% 0,100% 100%,0 100%)}
+.abas::-webkit-scrollbar{display:none}
+.abas button{width:auto;flex:1 0 auto;margin:0;padding:clamp(5px,1.4vmin,10px) clamp(10px,3vmin,30px);font-size:clamp(14px,3.9vmin,30px);font-weight:500;background:#4d4d52;color:#fff;border-radius:0;clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);text-transform:none;letter-spacing:0;box-shadow:none}
+.abas button.sel{background:#101014;color:#fff}
+#garagem .painel{position:absolute;z-index:2;left:0;right:0;bottom:calc(clamp(56px,13vmin,92px) + env(safe-area-inset-bottom,0px));top:auto;max-height:50%;overflow:auto;margin:0;background:#0b0b0fe6;border:0;border-top:1px solid #3b3b46;border-radius:0;max-width:none;padding:10px max(12px,env(safe-area-inset-right,0px)) 12px max(12px,env(safe-area-inset-left,0px))}
+.gTit{font-weight:800;letter-spacing:2px;font-size:15px;display:inline-block;margin-right:12px}
+#garagem .rodape{position:absolute;z-index:4;left:0;right:0;bottom:0;margin:0;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:0 max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));pointer-events:none}
+#garagem .rodape button{pointer-events:auto;margin:0;width:auto}
+#garagem .rodape #bVoltar{flex:0 0 auto;min-width:clamp(120px,30vmin,230px);padding:clamp(9px,2.6vmin,18px) 18px;font-size:clamp(17px,4.4vmin,34px);font-weight:500;background:#d9d9dc;color:#111;border-radius:0;border:0;box-shadow:inset 0 0 0 3px #ffffffaa;text-align:center}
+#garagem .rodape #bCorrer{flex:0 1 auto;min-width:clamp(120px,30vmin,230px)}
+@media (orientation:landscape){#garagem .painel{left:auto;width:min(50%,560px);top:calc(var(--gh,110px) + 4px);bottom:calc(clamp(56px,13vmin,92px) + 6px);max-height:none;border:1px solid #3b3b46;border-radius:6px}}
 .idiomas{display:flex;gap:6px;margin:6px 0}.idiomas button{margin:0;padding:8px 4px;font-size:13px}.idiomas button.sel{background:#ffd21f;color:#111}
 .cores i.off{background:repeating-linear-gradient(45deg,#3a3a3a,#3a3a3a 4px,#202020 4px,#202020 8px)!important}
 .cores button{width:auto;margin:0;padding:8px 12px;font-size:13px}.cores button.sel{background:#ffd21f;color:#111}
@@ -150,28 +163,34 @@ body:not([data-t=corrida]) #bMus{display:none}
 <button id="bFechaOp">FECHAR</button>
 </div></div>
 
-<div class="tela" id="garagem"><div class="painel">
-<div class="gTopo"><div><div class="gTit" id="gTit">OFICINA</div><div id="codigo"></div></div><div class="moeda"><i class="coin">$</i><b id="grana"></b></div></div>
+<div class="tela" id="garagem">
+<div id="gCab"><div id="gTopo2"><div id="gIcones"><button class="gIco" data-u="motor" aria-label="motor"><svg viewBox="0 0 56 56"><path d="M10 40l24-24M42 40L18 16"/><circle cx="11" cy="13" r="6"/><circle cx="31" cy="13" r="6"/><circle cx="45" cy="45" r="5"/><circle cx="14" cy="45" r="5"/></svg><div class="pips" id="gp_motor"></div></button><button class="gIco" data-u="cambio" aria-label="cambio"><svg viewBox="0 0 56 56"><path d="M10 8v34M28 8v34M10 25h18M46 8v12M46 20a6 6 0 1 0 0 .1M46 26l6 12"/><circle cx="10" cy="8" r="3"/><circle cx="28" cy="8" r="3"/><circle cx="10" cy="42" r="3"/><circle cx="28" cy="42" r="3"/></svg><div class="pips" id="gp_cambio"></div></button><button class="gIco" data-u="turbo" aria-label="turbo"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="20"/><circle cx="28" cy="28" r="6"/><path d="M28 8v14M28 34v14M8 28h14M34 28h14M14 14l10 10M32 32l10 10M42 14L32 24M24 32L14 42"/></svg><div class="pips" id="gp_turbo"></div></button><button class="gIco" data-u="nos" aria-label="nos"><svg viewBox="0 0 56 56"><path d="M14 44l26-30" stroke-width="9"/><path d="M38 12l6 6M44 8l4 4"/><path d="M20 38l-6 6"/></svg><div class="pips" id="gp_nos"></div></button><button class="gIco" data-u="pneu" aria-label="pneu"><svg viewBox="0 0 56 56"><ellipse cx="26" cy="28" rx="14" ry="22"/><ellipse cx="30" cy="28" rx="7" ry="13"/><path d="M13 14l-5 3M13 42l-5-3M12 28H6"/></svg><div class="pips" id="gp_pneu"></div></button></div><div class="moeda"><i class="coin">$</i><b id="grana"></b></div></div>
+<nav class="abas" id="abas"><button data-a="carro">Veículo</button><button data-a="pintar">Pintar</button><button data-a="cores">Cores</button><button data-a="partes">Partes</button><button data-a="tunar">Performance</button><button data-a="corrida">Corrida</button></nav></div>
+<div class="painel">
+<div><span class="gTit" id="gTit">OFICINA</span><span id="codigo"></span></div>
 <div class="msg" id="msgSala"></div>
-<nav class="abas" id="abas"><button data-a="carro">Veículo</button><button data-a="tunar">Tunar</button><button data-a="visual">Visual</button><button data-a="corrida">Corrida</button></nav>
 <section data-a="carro">
 <div class="cartas" id="cartas"></div>
 <div id="stats"></div>
 <button id="bComprar"></button>
 </section>
 <section data-a="tunar"><div id="ups"></div></section>
-<section data-a="visual">
+<section data-a="pintar">
 <div class="rot">Cor da lataria</div><div class="cores" id="cores"></div>
 <label class="rot outra">Outra cor <input type="color" id="corLivre" value="#1565c0"></label>
+<div class="rot" id="r_acabs"></div><div class="cores" id="acabs"></div>
+</section>
+<section data-a="cores">
 <div class="rot" id="rRoda"></div><div class="cores" id="rodas"></div>
-<div class="rot" id="r_ests"></div><div class="cores" id="ests"></div>
-<div class="rot" id="r_aros"></div><div class="cores" id="aros"></div>
 <div class="rot" id="r_freios"></div><div class="cores" id="freios"></div>
 <div class="rot" id="r_faixas"></div><div class="cores" id="faixas"></div>
-<div class="rot" id="rAsa"></div><div class="cores" id="asas"></div>
 <div class="rot" id="rAsaCor"></div><div class="cores" id="asaCores"></div>
 <div class="rot" id="rNeon"></div><div class="cores" id="neons"></div>
-<div class="rot" id="r_acabs"></div><div class="cores" id="acabs"></div>
+</section>
+<section data-a="partes">
+<div class="rot" id="r_ests"></div><div class="cores" id="ests"></div>
+<div class="rot" id="r_aros"></div><div class="cores" id="aros"></div>
+<div class="rot" id="rAsa"></div><div class="cores" id="asas"></div>
 <div class="rot" id="r_baixos"></div><div class="cores" id="baixos"></div>
 <div class="rot" id="r_farois"></div><div class="cores" id="farois"></div>
 <div class="rot" id="r_fogos"></div><div class="cores" id="fogos"></div>
@@ -183,8 +202,9 @@ body:not([data-t=corrida]) #bMus{display:none}
 <div class="rot">Distância</div>
 <select id="selDist"><option value="201">201 metros</option><option value="402">402 metros</option><option value="1500">1.500 metros (Maldade)</option><option value="3000">3.000 metros</option></select>
 </section>
+</div>
 <div class="rodape"><button class="sec" id="bVoltar">Menu</button><button id="bCorrer">CORRER</button></div>
-</div></div>
+</div>
 
 <div class="tela" id="res"><div class="painel">
 <h1 id="resTit"></h1>
