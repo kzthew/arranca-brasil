@@ -44,6 +44,7 @@ const D={
 'Não consegui ler o progresso salvo. Recarregue a página antes de jogar.':["Couldn't read your saved progress. Reload the page before playing.",'No pude leer tu progreso guardado. Recarga la página antes de jugar.'],
 'O progresso fica salvo na sua conta do Claude.':['Your progress is saved to your Claude account.','Tu progreso se guarda en tu cuenta de Claude.'],
 'Sem acesso à nuvem: o progresso fica só neste aparelho.':['No cloud access: progress stays only on this device.','Sin acceso a la nube: el progreso queda solo en este dispositivo.'],
+'As salas deste link não abriram. Toque em ONLINE para jogar no site, onde as salas funcionam para todos.':['This link’s rooms did not open. Tap ONLINE to play on the website, where rooms work for everyone.','Las salas de este enlace no abrieron. Toca EN LÍNEA para jugar en el sitio, donde las salas funcionan para todos.'],
 'Salas online não disponíveis para você neste link (veja quem pode jogar). Dá para correr com a CPU.':['Online rooms are not available to you on this link (check who can play). You can still race the CPU.','Las salas en línea no están disponibles para ti en este enlace (revisa quién puede jugar). Puedes correr contra la CPU.'],
 'A conexão com a sala caiu.':['The room connection dropped.','Se cayó la conexión con la sala.'],'Não deu para abrir a sala. Tente de novo.':["Couldn't open the room. Try again.",'No se pudo abrir la sala. Inténtalo de nuevo.'],
 'O rival saiu da sala.':['The rival left the room.','El rival salió de la sala.'],

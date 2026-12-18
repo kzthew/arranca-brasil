@@ -26,7 +26,7 @@ const CARROS=[
 const UPS=[['motor','Motor (preparação)',700],['turbo','Turbo',900],['pneu','Pneu de arrancada',500],
  ['cambio','Câmbio forjado',600],['peso','Alívio de peso',450],['nos','Nitro',650],
  ['escape','Escapamento esportivo',500],['susp','Suspensão esportiva',550],['dif','Diferencial autoblocante',600],['inter','Intercooler',700]];
-const CORES=['#d3222a','#ffd21f','#1565c0','#1b9e4b','#f2f2f2','#17171c','#ff6a00','#8e24aa','#ff4fa3','#00b8d4','#8bc34a','#9aa0a8','#5d4037','#0d2a6b','#7b1530','#f1e3b0','#009688','#555a63','#3949ab','#ffb300'];
+const CORES=['#d3222a','#ffd21f','#1565c0','#1b9e4b','#f2f2f2','#17171c','#ff6a00','#8e24aa','#ff4fa3','#00b8d4','#8bc34a','#9aa0a8','#5d4037','#0d2a6b','#7b1530','#f1e3b0','#009688','#555a63','#3949ab','#ffb300','#b71c1c','#e65100','#f9a825','#c0ca33','#2e7d32','#00695c','#00acc1','#0288d1','#1a237e','#4a148c','#ad1457','#6d4c41','#bcaaa4','#cfd8dc','#37474f','#263238','#d4af37','#b87333','#7cff6b','#ff2d95'];
 const precoUp=(carro,k,nivel)=>Math.round(UPS.find(u=>u[0]===k)[2]*(nivel+1)*(1+(CARROS[carro]?CARROS[carro].nv:carro)*.35)/50)*50;
 const VMARCHA=[13,23,33,43,55];
 function novoEstado(spec){
