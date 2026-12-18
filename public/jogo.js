@@ -98,7 +98,7 @@ function criaMalha(M){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);m.tex=t};
   img.src=M.tex;return m;
 }
-const MALHA_FUSCA=criaMalha(FUSCA),MALHA_UNO=criaMalha(UNO),MALHA_147=criaMalha(F147),MALHA_OPALA=criaMalha({...OPALA,...OPALA.blocos[0]}),MALHAS_GOLF=GOLF.blocos.map(b=>criaMalha({...GOLF,...b}));
+const MALHA_FUSCA=criaMalha(FUSCA),MALHA_UNO=criaMalha(UNO),MALHA_147=criaMalha(F147),MALHA_TITAN=criaMalha({...TITAN,...TITAN.blocos[0]}),MALHA_AFRICA=criaMalha({...AFRICA,...AFRICA.blocos[0]}),MALHA_BMW=criaMalha({...BMW,...BMW.blocos[0]}),MALHA_OPALA=criaMalha({...OPALA,...OPALA.blocos[0]}),MALHAS_GOLF=GOLF.blocos.map(b=>criaMalha({...GOLF,...b}));
 function desenharMalhas(passe){
   if(!malhas.length)return;
   const A=n=>gl.getAttribLocation(prog,n),P=A('p'),N=A('n'),C=A('c'),M=A('m'),U=A('uv');
@@ -161,6 +161,35 @@ function motorista(X,Y,Z,v){
   prisma([[0,-.2],[.13,-.24],[.38,-.36],[.37,-.44],[.1,-.36],[-.02,-.32]],.1,X,Z+hz,Y+hy,P,null,0);     // braço
   prisma([[-.34,-.6],[-.22,-.6],[-.2,.02],[-.32,.02]],.4,X,Z+hz,Y+hy,B,null,0);                         // encosto do banco
   prisma([[.34,-.32],[.4,-.34],[.46,-.5],[.4,-.5]],.3,X,Z+hz,Y+hy,B,null,0);                            // volante
+}
+/* ---------- MOTOS: malha do jogador + rodas do jogo + piloto todo preto em cima ---------- */
+function membro(p0,p1,t,w,X,Z,Y,cor){   // segmento grosso (coxa, canela, braço) entre dois pontos [z,y]
+  const dz=p1[0]-p0[0],dy=p1[1]-p0[1],l=Math.hypot(dz,dy)||1,nz=-dy/l*t/2,ny=dz/l*t/2;
+  prisma([[p0[0]+nz,p0[1]+ny],[p1[0]+nz,p1[1]+ny],[p1[0]-nz,p1[1]-ny],[p0[0]-nz,p0[1]-ny]],w,X,Z,Y,cor,null,0)}
+function pilotoMoto(X,Y,Z,M){
+  const s=Math.max(.85,Math.min(1.1,M.sela[1]/1.25)),P='#040405',a=M.inc*Math.PI/180;
+  const H=[M.sela[0]-.02*s,M.sela[1]+.1*s];
+  const O=[Math.cos(a),Math.sin(a)];
+  const Om=[H[0]+O[0]*.5*s,H[1]+O[1]*.5*s];                                   // ombros
+  const cab=[Om[0]+Math.cos(a+.35)*.2*s,Om[1]+Math.sin(a+.35)*.2*s];            // cabeça
+  const mao=[M.guid[0],M.guid[1]+.03],joelho=[H[0]+.36*s,H[1]-.14*s],peg=[H[0]+.02*s,M.sela[1]*.36];
+  const cot=[(Om[0]+mao[0])/2,(Om[1]+mao[1])/2-.1*s];
+  membro(H,Om,.3*s,.28,X,Z,Y,P);                                                // tronco
+  membro(H,joelho,.17*s,.24,X,Z,Y,P);membro(joelho,peg,.13*s,.22,X,Z,Y,P);     // perna
+  membro(Om,cot,.1*s,.1,X,Z,Y,P);membro(cot,mao,.09*s,.1,X,Z,Y,P);             // braço
+  const cap=[];for(let i=0;i<10;i++){const q=i/10*6.283;cap.push([cab[0]+Math.cos(q)*.14*s,cab[1]+Math.sin(q)*.15*s])}
+  prisma(cap,.24,X,Z,Y,P,null,0);                                               // capacete
+  prisma([[cab[0]+.04*s,cab[1]-.01*s],[cab[0]+.15*s,cab[1]+.02*s],[cab[0]+.14*s,cab[1]-.05*s],[cab[0]+.04*s,cab[1]-.06*s]],.26,X,Z,Y,'#1d2230',null,1);   // viseira
+  prisma([[peg[0]-.12*s,peg[1]-.03],[peg[0]+.17*s,peg[1]-.03],[peg[0]+.17*s,peg[1]+.05],[peg[0]-.1*s,peg[1]+.07]],.22,X,Z,Y,P,null,0)   // bota
+}
+function moto(spec,X,Y,Z,giro,e,M,MALHA){
+  pilotoMoto(X,Y,Z,M);
+  for(const z of M.eixo)roda(X+.04,M.raio,Z+z,1,spec.roda,giro,M.raio);
+  malhas.push({x:X,y:Y,z:Z,cor:spec.cor,malha:MALHA});
+  const tz=Z+M.lant[0],fz=Z+M.luz[0];
+  if(cam.z<tz)brilho(X+.1,Y+M.lant[1],tz-.03,.22,'#ff2020',.45);
+  brilho(X+.1,Y+M.luz[1],fz+.03,.3,'#fff2b0',.4);
+  if(e&&e.nosOn){const k=.5+Math.random()*.7;poli([[X-.06,.36,tz],[X+.06,.36,tz],[X,.36,tz-k]],'#4fd8ff',2);brilho(X,.36,tz-.3,.35,'#40b0ff',.8)}
 }
 function f147(spec,X,Y,Z,giro,e){
   motorista(X,Y,Z,F147.vidro);
@@ -278,6 +307,9 @@ function carro0(spec,X,Z,e){
   if(spec.carro===3){golf(spec,X,Y+.05,Z,giro,e);return}
   if(spec.carro===4){opala(spec,X,Y+.05,Z,giro,e);return}
   if(spec.carro===5){f147(spec,X,Y+.05,Z,giro,e);return}
+  if(spec.carro===6){moto(spec,X,Y+.05,Z,giro,e,TITAN,MALHA_TITAN);return}
+  if(spec.carro===7){moto(spec,X,Y+.05,Z,giro,e,AFRICA,MALHA_AFRICA);return}
+  if(spec.carro===8){moto(spec,X,Y+.05,Z,giro,e,BMW,MALHA_BMW);return}
   if(spec.carro===1){uno(spec,X,Y+.05,Z,giro,e);return}
   if(spec.carro===2){chevette(spec,X,Y+.05,Z,giro,e);return}
   c.eixo.forEach(z=>{for(const l of [-1,1])roda(X+l*(h-.06),.34,Z+z,l,spec.roda,giro)});
@@ -383,8 +415,8 @@ function pintaFundo(hz){   // céu estrelado, meio-fio e árvore (parte de cima 
       const zi=i*9+r*7,sc=.55+((i*7)%5)*.12+r*.15,w=IMGA.naturalWidth*s*sc,h=IMGA.naturalHeight*s*sc,x=W/2+(zi-cam.z)*9-w/2;
       if(x>W||x+w<0)continue;gf.globalAlpha=.8+r*.2;gf.drawImage(IMGA,x,base-h+3*s*sc,w,h)}gf.globalAlpha=1}}
 let gCache=null,gCk='';
-function cenarioGaragem(gy){   // parede de tijolos cinza, faixa azul, piso de concreto e terra, como numa oficina
-  const k=W+'x'+H+'x'+Math.round(gy);
+function cenarioGaragem(gy){const luzX=W/2+(cam.dx||0);   // parede de tijolos cinza, faixa azul, piso de concreto e terra, como numa oficina
+  const k=W+'x'+H+'x'+Math.round(gy)+'x'+Math.round(luzX);
   if(gCk!==k){gCk=k;const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d');
     c.fillStyle='#2b2b30';c.fillRect(0,0,W,H);
     const bh=Math.max(18,H*.058),bw=bh*2.5,azul0=gy-bh*5.2;
@@ -394,6 +426,8 @@ function cenarioGaragem(gy){   // parede de tijolos cinza, faixa azul, piso de c
         c.beginPath();c.roundRect(x+2,y+2,bw-4,bh-4,bh*.22);c.fill();
         c.strokeStyle='#0006';c.lineWidth=1.5;c.stroke()}}
     const sombra=c.createLinearGradient(0,0,0,gy);sombra.addColorStop(0,'#000a');sombra.addColorStop(.4,'#0003');sombra.addColorStop(1,'#0000');c.fillStyle=sombra;c.fillRect(0,0,W,gy);
+    const foco=c.createRadialGradient(luzX,gy*.55,0,luzX,gy*.55,Math.max(W*.42,gy*.9));foco.addColorStop(0,'rgba(255,244,214,.34)');foco.addColorStop(.5,'rgba(255,244,214,.10)');foco.addColorStop(1,'rgba(255,244,214,0)');c.fillStyle=foco;c.fillRect(0,0,W,gy);
+    const vig=c.createRadialGradient(W/2,H*.5,Math.min(W,H)*.35,W/2,H*.5,Math.max(W,H)*.75);vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=vig;c.fillRect(0,0,W,H);
     c.fillStyle='#6a6a72';c.fillRect(0,gy,W,H*.07);c.fillStyle='#9a9aa4';c.fillRect(0,gy,W,3);
     c.fillStyle='#4a2f22';c.fillRect(0,gy+H*.07,W,H);
     for(let i=0;i<14;i++){const h=Math.abs(Math.sin(i*91.3)*1e4)%1;c.fillStyle='#5b3a2a';c.strokeStyle='#2b180f';c.lineWidth=2;c.beginPath();c.ellipse(W*(i/13)+h*30,gy+H*.07+(H-gy-H*.07)*(.35+.4*((i*7)%3)/3),W*.06,(H-gy)*.12,0,0,7);c.fill();c.stroke()}
@@ -457,7 +491,7 @@ function letreiro(dist){
 /* ---------- SOM ---------- */
 let ac,motorBufs={},motor=null,contBuf=null;
 // cada carro usa um loop do pacote de sons e uma faixa de frequência (Hz) entre marcha lenta e giro máximo
-const CAR_SOM=[['kart',70,230],['turbo',65,240],['cruise',60,200],['v6',90,290],['v8',120,330],['kart',70,230]];   // Fusca, Uno Turbo, Chevette, Golf GTI, Opalão, Fiat 147
+const CAR_SOM=[['kart',70,230],['turbo',65,240],['cruise',60,200],['v6',90,290],['v8',120,330],['kart',70,230],['kart',100,330],['v6',100,330],['turbo',95,340]];   // Fusca, Uno, Chevete, Golfe, Opaló, 147, Titã, África Twim, S1000
 const BASE_HZ={kart:130,turbo:120,cruise:86,v6:189,v8:320,idle:28};
 function b64buf(t){const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 function somIni(){
@@ -560,7 +594,7 @@ function meuSpec(){const tem=conta.donos.includes(olhando),up={};for(const [k] o
   return {nome:conta.nome,carro:olhando,cor:conta.cor,roda:conta.roda,asa:conta.asa,asaC:conta.asaC|0,neon:conta.neon,acab:conta.acab|0,baixo:conta.baixo|0,farol:conta.farol|0,fogo:conta.fogo|0,est:conta.est|0,aro:conta.aro|0,freio:conta.freio|0,faixa:conta.faixa|0,up,obj:meuObj}}
 let aba='corrida';
 const DESC={motor:'+18% de potência por nível',turbo:'Mais empurrão depois de cada troca',pneu:'Mais aderência na largada',cambio:'Trocas de marcha mais rápidas',peso:'6% mais leve por nível',nos:'Impulso extra no botão N',escape:'+5% de potência por nível',susp:'Mais aderência e menos patinagem',dif:'Mais tração nas rodas',inter:'Turbo responde melhor e esquenta menos'};
-function trocaAba(a){aba=a;for(const b of $('abas').children)b.classList.toggle('sel',b.dataset.a===a);for(const x of document.querySelectorAll('#garagem section'))x.classList.toggle('on',x.dataset.a===a)}
+function trocaAba(a){aba=a;for(const b of $('abas').children)b.classList.toggle('sel',b.dataset.a===a);for(const x of document.querySelectorAll('#garagem section'))x.classList.toggle('on',x.dataset.a===a||(a==='moto'&&x.dataset.a==='carro'))}
 function garagem(){
   if(!conta)return;
   const tem=conta.donos.includes(olhando),car=CARROS[olhando],up=tem?conta.ups[olhando]:{};
@@ -568,15 +602,15 @@ function garagem(){
   $('grana').textContent=reais(conta.grana);
   for(const k of ['motor','cambio','turbo','nos','pneu'])$('gp_'+k).innerHTML=[0,1,2].map(i=>`<i class="${i<(up[k]|0)?'on':''}"></i>`).join('');
   document.documentElement.style.setProperty('--gh',$('gCab').offsetHeight+'px');
-  $('gTit').textContent=T(sala?'SALA':{carro:'VEÍCULO',tunar:'PERFORMANCE',pintar:'PINTAR',cores:'CORES',partes:'PARTES',corrida:'CORRIDA'}[aba]);
+  $('gTit').textContent=T(sala?'SALA':{carro:'VEÍCULO',moto:'MOTOS',tunar:'PERFORMANCE',pintar:'PINTAR',cores:'CORES',partes:'PARTES',corrida:'CORRIDA'}[aba]);
   $('codigo').textContent=sala?sala.cod:'';
-  $('cartas').innerHTML=CARROS.map((c,i)=>i).sort((a,b)=>CARROS[a].preco-CARROS[b].preco||a-b).map(i=>{const c=CARROS[i],t=conta.donos.includes(i);
-    return `<button class="carta ${i===olhando?'sel':''} ${t?'':'bloq'}" data-i="${i}"><b>${c.nome}</b><span>${c.cv} cv · ${c.kg} kg</span><em>${t?T(i===conta.carro?'EM USO':'SEU'):reais(c.preco)}</em></button>`}).join('');
-  const sel=$('cartas').querySelector('.sel');if(sel&&aba==='carro')sel.scrollIntoView({inline:'center',block:'nearest'});
+  $('cartas').innerHTML=CARROS.map((c,i)=>i).filter(i=>!!CARROS[i].moto===(aba==='moto')).sort((a,b)=>CARROS[a].preco-CARROS[b].preco||a-b).map(i=>{const c=CARROS[i],t=conta.donos.includes(i);
+    return `<button class="carta ${i===olhando?'sel':''} ${t?'':'bloq'}" data-i="${i}"><small class="cl">${c.moto?"MOTO":"CARRO"}</small><b>${c.nome}</b><span>${c.cv} cv · ${c.kg} kg</span><em>${t?T(i===conta.carro?'EM USO':'SEU'):reais(c.preco)}</em></button>`}).join('');
+  const sel=$('cartas').querySelector('.sel');if(sel&&(aba==='carro'||aba==='moto'))sel.scrollIntoView({inline:'center',block:'nearest'});
   const cvE=Math.round(car.cv*(1+(up.motor||0)*.18)),kgE=Math.round(car.kg*(1-(up.peso||0)*.06)),mu=1+(up.pneu||0)*.17+CARROS[olhando].nv*.04;
   const mxCv=Math.max(...CARROS.map(c=>c.cv))*1.6,mxKg=Math.max(...CARROS.map(c=>c.kg));
   const linha=(n,p,v)=>`<div class="stat"><span>${n}</span><div class="barra"><i style="width:${Math.round(Math.max(4,Math.min(100,p*100)))}%"></i></div><b>${v}</b></div>`;
-  $('stats').innerHTML=linha(T('Potência'),cvE/mxCv,cvE+' cv')+linha(T('Leveza'),1.15-kgE/mxKg,kgE.toLocaleString('pt-BR')+' kg')+linha(T('Aderência'),mu/1.8,T(car.tr==='T'?'traseira':'dianteira'));
+  $('stats').innerHTML=linha(T('Potência'),cvE/mxCv,cvE+' cv')+linha(T('Leveza'),1.15-kgE/mxKg,kgE.toLocaleString('pt-BR')+' kg')+linha(T('Aderência'),mu/1.8,T(car.tr==='T'?'traseira':'dianteira'))+(()=>{const sp=simular({carro:olhando,up:Object.fromEntries(UPS.map(([k])=>[k,up[k]|0]))},402);return linha(T('402 metros'),Math.max(.05,1-(sp.et-9.5)/10),sp.et.toFixed(2).replace('.',',')+' s')+linha(T('Vel. final'),sp.vel/230,Math.round(sp.vel)+' km/h')})();
   $('bComprar').style.display=tem?'none':'';
   $('bComprar').textContent=conta.grana>=car.preco?T('COMPRAR POR {v}',{v:reais(car.preco)}):T('FALTAM {v}',{v:reais(car.preco-conta.grana)});
   $('bComprar').disabled=conta.grana<car.preco;
@@ -621,7 +655,10 @@ $('bTunar').onclick=()=>{somIni();sala=null;oficina('pintar')};
 $('gIcones').onclick=e=>{if(e.target.closest('.gIco')){aba='tunar';garagem()}};
 $('bOpcoes').onclick=()=>$('opcoes').classList.add('on');
 $('bFechaOp').onclick=()=>$('opcoes').classList.remove('on');
-$('abas').onclick=e=>{const a=e.target.dataset.a;if(a){aba=a;garagem()}};
+$('abas').onclick=e=>{const a=e.target.dataset.a;if(a){
+  if(a==='moto'&&!CARROS[olhando].moto)olhando=conta.donos.find(i=>CARROS[i].moto)??CARROS.findIndex(c=>c.moto);
+  if(a==='carro'&&CARROS[olhando].moto)olhando=!CARROS[conta.carro].moto?conta.carro:5;
+  aba=a;garagem()}};
 $('cartas').onclick=e=>{const b=e.target.closest('.carta');if(!b)return;olhando=+b.dataset.i;if(conta.donos.includes(olhando)&&olhando!==conta.carro)envia({t:'usarCarro',i:olhando});garagem()};
 $('bVoltar').onclick=()=>{envia({t:'sairSala'});sala=null;ir('menu')};
 $('bComprar').onclick=()=>envia({t:'comprarCarro',i:olhando});

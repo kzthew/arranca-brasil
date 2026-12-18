@@ -85,7 +85,7 @@ body:not([data-t=corrida]) #bMus{display:none}
 .cartas{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px}
 .carta{flex:0 0 138px;scroll-snap-align:start;margin:0;background:#1b1b24;color:#fff;text-align:left;display:flex;flex-direction:column;gap:3px;padding:10px;border:2px solid transparent;border-radius:7px}
 .carta.sel{border-color:#ffd21f}.carta.bloq b::before{content:"🔒 "}
-.carta b{font-size:14px}.carta span{font-size:11px;opacity:.7;font-weight:600}.carta em{font-style:normal;color:#ffd21f;font-size:12px;font-weight:800}
+.carta .cl{font-size:9px;letter-spacing:1.5px;font-weight:800;color:#9aa0b4}.carta b{font-size:14px}.carta span{font-size:11px;opacity:.7;font-weight:600}.carta em{font-style:normal;color:#ffd21f;font-size:12px;font-weight:800}
 .stat{display:grid;grid-template-columns:76px 1fr 78px;gap:8px;align-items:center;font-size:12px;margin-top:8px}
 .stat b{text-align:right;font-weight:800}
 .barra{height:8px;background:#2a2a36;border-radius:4px;overflow:hidden}.barra i{display:block;height:100%;background:linear-gradient(90deg,#ffd21f,#ff7a1f)}
@@ -165,7 +165,7 @@ body:not([data-t=corrida]) #bMus{display:none}
 
 <div class="tela" id="garagem">
 <div id="gCab"><div id="gTopo2"><div id="gIcones"><button class="gIco" data-u="motor" aria-label="motor"><svg viewBox="0 0 56 56"><path d="M10 40l24-24M42 40L18 16"/><circle cx="11" cy="13" r="6"/><circle cx="31" cy="13" r="6"/><circle cx="45" cy="45" r="5"/><circle cx="14" cy="45" r="5"/></svg><div class="pips" id="gp_motor"></div></button><button class="gIco" data-u="cambio" aria-label="cambio"><svg viewBox="0 0 56 56"><path d="M10 8v34M28 8v34M10 25h18M46 8v12M46 20a6 6 0 1 0 0 .1M46 26l6 12"/><circle cx="10" cy="8" r="3"/><circle cx="28" cy="8" r="3"/><circle cx="10" cy="42" r="3"/><circle cx="28" cy="42" r="3"/></svg><div class="pips" id="gp_cambio"></div></button><button class="gIco" data-u="turbo" aria-label="turbo"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="20"/><circle cx="28" cy="28" r="6"/><path d="M28 8v14M28 34v14M8 28h14M34 28h14M14 14l10 10M32 32l10 10M42 14L32 24M24 32L14 42"/></svg><div class="pips" id="gp_turbo"></div></button><button class="gIco" data-u="nos" aria-label="nos"><svg viewBox="0 0 56 56"><path d="M14 44l26-30" stroke-width="9"/><path d="M38 12l6 6M44 8l4 4"/><path d="M20 38l-6 6"/></svg><div class="pips" id="gp_nos"></div></button><button class="gIco" data-u="pneu" aria-label="pneu"><svg viewBox="0 0 56 56"><ellipse cx="26" cy="28" rx="14" ry="22"/><ellipse cx="30" cy="28" rx="7" ry="13"/><path d="M13 14l-5 3M13 42l-5-3M12 28H6"/></svg><div class="pips" id="gp_pneu"></div></button></div><div class="moeda"><i class="coin">$</i><b id="grana"></b></div></div>
-<nav class="abas" id="abas"><button data-a="carro">Veículo</button><button data-a="pintar">Pintar</button><button data-a="cores">Cores</button><button data-a="partes">Partes</button><button data-a="tunar">Performance</button><button data-a="corrida">Corrida</button></nav></div>
+<nav class="abas" id="abas"><button data-a="carro">Veículo</button><button data-a="moto">Motos</button><button data-a="pintar">Pintar</button><button data-a="cores">Cores</button><button data-a="partes">Partes</button><button data-a="tunar">Performance</button><button data-a="corrida">Corrida</button></nav></div>
 <div class="painel">
 <div><span class="gTit" id="gTit">OFICINA</span><span id="codigo"></span></div>
 <div class="msg" id="msgSala"></div>
@@ -228,6 +228,7 @@ body:not([data-t=corrida]) #bMus{display:none}
 <script src="fusca.js"></script>
 <script src="uno.js"></script>
 <script src="f147.js"></script>
+<script src="moto_titan.js"></script><script src="moto_africa.js"></script><script src="moto_bmw.js"></script>
 <script src="opala.js"></script>
 <script src="golf.js"></script>
 <script src="jogo.js"></script>

@@ -176,7 +176,7 @@ function mensagem(ws,m){
 }
 
 /* ---- arquivos ---- */
-const TIPOS={'/':['index.html','text/html'],'/fisica.js':['fisica.js','text/javascript'],'/idioma.js':['idioma.js','text/javascript'],'/motores.js':['motores.js','text/javascript'],'/contagem.js':['contagem.js','text/javascript'],'/fundo.js':['fundo.js','text/javascript'],'/jogo.js':['jogo.js','text/javascript'],'/chevette.js':['chevette.js','text/javascript'],'/fusca.js':['fusca.js','text/javascript'],'/uno.js':['uno.js','text/javascript'],'/f147.js':['f147.js','text/javascript'],'/golf.js':['golf.js','text/javascript'],'/opala.js':['opala.js','text/javascript']};
+const TIPOS={'/':['index.html','text/html'],'/fisica.js':['fisica.js','text/javascript'],'/idioma.js':['idioma.js','text/javascript'],'/motores.js':['motores.js','text/javascript'],'/contagem.js':['contagem.js','text/javascript'],'/fundo.js':['fundo.js','text/javascript'],'/jogo.js':['jogo.js','text/javascript'],'/chevette.js':['chevette.js','text/javascript'],'/fusca.js':['fusca.js','text/javascript'],'/uno.js':['uno.js','text/javascript'],'/f147.js':['f147.js','text/javascript'],'/moto_titan.js':['moto_titan.js','text/javascript'],'/moto_africa.js':['moto_africa.js','text/javascript'],'/moto_bmw.js':['moto_bmw.js','text/javascript'],'/golf.js':['golf.js','text/javascript'],'/opala.js':['opala.js','text/javascript']};
 const AUDIO={'.mp3':'audio/mpeg','.m4a':'audio/mp4','.ogg':'audio/ogg','.wav':'audio/wav'};
 const arqMusica=()=>{for(const e in AUDIO){const f=path.join(__dirname,'public','musica'+e);if(fs.existsSync(f))return [f,AUDIO[e],e]}return null};
 const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0],a=TIPOS[u];
