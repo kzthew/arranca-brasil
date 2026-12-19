@@ -9,14 +9,14 @@ function redim(){const k=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHei
   for(const c of [cv,fundo,glc]){c.width=W*k;c.height=H*k}g.setTransform(k,0,0,k,0,0);gf.setTransform(k,0,0,k,0,0);if(gl)gl.viewport(0,0,glc.width,glc.height)}
 addEventListener('resize',redim);
 const VS=`attribute vec3 p;attribute vec3 n;attribute vec4 c;attribute float m;attribute vec2 uv;varying vec2 vuv;
-uniform mediump vec3 cp;uniform vec3 off;uniform vec4 rot;uniform vec3 proj;uniform float dx;
+uniform mediump vec3 cp;uniform vec3 off;uniform vec4 rot;uniform vec3 proj;uniform float dx;uniform vec2 pv;uniform float ang;
 varying vec3 vn,vw;varying vec4 vc;varying float vm,vz;
-void main(){vec3 w=p+off;vec3 q=w-cp;float x=q.x*rot.x-q.z*rot.y,z1=q.x*rot.y+q.z*rot.x;
+void main(){vec3 pp=p,nn=n;if(ang!=0.){float ca=cos(ang),sa=sin(ang);vec2 d=pp.yz-pv;pp.yz=pv+vec2(d.x*ca-d.y*sa,d.x*sa+d.y*ca);nn.yz=vec2(n.y*ca-n.z*sa,n.y*sa+n.z*ca);}vec3 w=pp+off;vec3 q=w-cp;float x=q.x*rot.x-q.z*rot.y,z1=q.x*rot.y+q.z*rot.x;
 float y=q.y*rot.z-z1*rot.w,z=z1*rot.z+q.y*rot.w;
 float N=.3,F=500.;gl_Position=vec4(x*proj.x+dx*z,y*proj.y+proj.z*z,z*(F+N)/(F-N)-2.*F*N/(F-N),z);
-vn=n;vw=w;vc=c;vm=m;vz=z;vuv=uv;}`;
-const FS=`precision mediump float;varying vec3 vn,vw;varying vec4 vc;varying float vm,vz;uniform mediump vec3 cp;uniform sampler2D tex;uniform float usaTex;uniform float ref;uniform vec3 tinta;uniform vec3 acv;uniform float vp;varying vec2 vuv;
-void main(){vec3 cor=vc.rgb;float k=0.;float G=1.,P=0.,C=0.;
+vn=nn;vw=w;vc=c;vm=m;vz=z;vuv=uv;}`;
+const FS=`precision mediump float;varying vec3 vn,vw;varying vec4 vc;varying float vm,vz;uniform mediump vec3 cp;uniform sampler2D tex;uniform float usaTex;uniform float ref;uniform vec3 tinta;uniform vec3 acv;uniform float vp;uniform float mate;varying vec2 vuv;
+void main(){vec3 cor=vc.rgb;float k=0.;float G=1.-mate*.92,P=0.,C=0.;
 float al=vc.a;
 if(usaTex>.5){vec3 t=texture2D(tex,vuv).rgb;vec3 mk=texture2D(tex,vuv+vec2(0.,.5)).rgb;k=mk.r;float vid=step(.5,mk.g)*step(mk.r,.3);
  if(vp<.5&&vid>.5)discard;if(vp>.5){if(vid<.5)discard;al=.36;}
@@ -41,7 +41,7 @@ if(gl){
   prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
   buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   for(const [n,t,o] of [['p',3,0],['n',3,3],['c',4,6],['m',1,10]]){const l=gl.getAttribLocation(prog,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,t,gl.FLOAT,false,44,o*4)}
-  for(const n of ['dx','cp','rot','proj','off','tex','usaTex','tinta','ref','acv','vp'])uni[n]=gl.getUniformLocation(prog,n);
+  for(const n of ['dx','cp','rot','proj','off','tex','usaTex','tinta','ref','acv','vp','pv','ang','mate'])uni[n]=gl.getUniformLocation(prog,n);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.BLEND);
 }
 redim();
@@ -99,6 +99,9 @@ function criaMalha(M){
   img.src=M.tex;return m;
 }
 const MALHA_FUSCA=criaMalha(FUSCA),MALHA_UNO=criaMalha(UNO),MALHA_147=criaMalha(F147),MALHA_TITAN=criaMalha({...TITAN,...TITAN.blocos[0]}),MALHA_AFRICA=criaMalha({...AFRICA,...AFRICA.blocos[0]}),MALHA_BMW=criaMalha({...BMW,...BMW.blocos[0]}),MALHA_OPALA=criaMalha({...OPALA,...OPALA.blocos[0]}),MALHAS_GOLF=GOLF.blocos.map(b=>criaMalha({...GOLF,...b}));
+const MJOE=criaMalha(JOE_CAR),MJOE_T=criaMalha(JOE_TITAN),MJOE_A=criaMalha(JOE_AFRICA),MJOE_B=criaMalha(JOE_BMW),MCAP_T=criaMalha(CAP_TITAN),MCAP_A=criaMalha(CAP_AFRICA),MCAP_B=criaMalha(CAP_BMW);
+const rodasMoto=R=>({f:criaMalha({...R,...R.f}),r:criaMalha({...R,...R.r}),pf:R.pf,pr:R.pr,rf:R.rf,rr:R.rr});
+const MRODAS_T=rodasMoto(RODAS_TITAN),MRODAS_A=rodasMoto(RODAS_AFRICA),MRODAS_B=rodasMoto(RODAS_BMW);
 function desenharMalhas(passe){
   if(!malhas.length)return;
   const A=n=>gl.getAttribLocation(prog,n),P=A('p'),N=A('n'),C=A('c'),M=A('m'),U=A('uv');
@@ -108,8 +111,8 @@ function desenharMalhas(passe){
   for(const m of malhas){const M2=m.malha;if(!M2.tex)continue;
     gl.bindBuffer(gl.ARRAY_BUFFER,M2.buf);gl.bindTexture(gl.TEXTURE_2D,M2.tex);gl.uniform1f(uni.ref,M2.ref);
     gl.vertexAttribPointer(P,3,gl.FLOAT,false,32,0);gl.vertexAttribPointer(N,3,gl.FLOAT,false,32,12);gl.vertexAttribPointer(U,2,gl.FLOAT,false,32,24);
-    const c=rgba(m.cor);gl.uniform3f(uni.tinta,c[0],c[1],c[2]);{const A=ACABS[m.acab|0]||ACABS[0];gl.uniform3f(uni.acv,A[0],A[1],A[2])}gl.uniform3f(uni.off,m.x,m.y,m.z);if(M2.idx){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,M2.idx);gl.drawElements(gl.TRIANGLES,M2.n,gl.UNSIGNED_SHORT,0)}else gl.drawArrays(gl.TRIANGLES,0,M2.n)}
-  if(passe)malhas.length=0;gl.uniform1f(uni.vp,0);gl.depthMask(true);gl.uniform1f(uni.usaTex,0);gl.uniform3f(uni.off,0,0,0);
+    const c=rgba(m.cor);gl.uniform3f(uni.tinta,c[0],c[1],c[2]);{const A=ACABS[m.acab|0]||ACABS[0];gl.uniform3f(uni.acv,A[0],A[1],A[2])}gl.uniform3f(uni.off,m.x,m.y,m.z);gl.uniform1f(uni.mate,m.mate?1:0);gl.uniform1f(uni.ang,m.ang||0);if(m.pv)gl.uniform2f(uni.pv,m.pv[0],m.pv[1]);if(M2.idx){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,M2.idx);gl.drawElements(gl.TRIANGLES,M2.n,gl.UNSIGNED_SHORT,0)}else gl.drawArrays(gl.TRIANGLES,0,M2.n)}
+  if(passe)malhas.length=0;gl.uniform1f(uni.vp,0);gl.depthMask(true);gl.uniform1f(uni.usaTex,0);gl.uniform3f(uni.off,0,0,0);gl.uniform1f(uni.ang,0);gl.uniform1f(uni.mate,0);
   // volta ao formato das listas dinâmicas
   gl.disableVertexAttribArray(U);gl.enableVertexAttribArray(C);gl.enableVertexAttribArray(M);gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   for(const [n,t,o] of [[P,3,0],[N,3,3],[C,4,6],[M,1,10]])gl.vertexAttribPointer(n,t,gl.FLOAT,false,44,o*4);
@@ -150,41 +153,18 @@ function opala(spec,X,Y,Z,giro,e){
   }
   if(spec.asa)asaTipo(spec,X,Z-2.05,1.12+Y,1.5,.25,.5);
 }
-/* motorista: silhueta toda preta sentada, vista pelo vidro transparente */
+/* motorista: o personagem "Joe" (sem capacete) sentado, visto pelo vidro transparente */
 function motorista(X,Y,Z,v){
   if(!v)return;
-  const z0=v[0],z1=v[1],y0=v[2],y1=v[3],hz=z1-(z1-z0)*.34,hy=y0+(y1-y0)*.56,P='#040405',B='#1b1c21';
-  const cab=[];for(let i=0;i<10;i++){const a=i/10*6.283;cab.push([Math.cos(a)*.105,Math.sin(a)*.115])}
-  prisma(cab,.2,X,Z+hz,Y+hy,P,null,0);                                                              // cabeça
-  prisma([[-.07,-.09],[.06,-.09],[.05,-.17],[-.05,-.17]],.12,X,Z+hz,Y+hy,P,null,0);                     // pescoço
-  prisma([[-.12,-.15],[.1,-.15],[.15,-.55],[-.22,-.58]],.34,X,Z+hz,Y+hy,P,null,0);                      // tronco
-  prisma([[0,-.2],[.13,-.24],[.38,-.36],[.37,-.44],[.1,-.36],[-.02,-.32]],.1,X,Z+hz,Y+hy,P,null,0);     // braço
-  prisma([[-.34,-.6],[-.22,-.6],[-.2,.02],[-.32,.02]],.4,X,Z+hz,Y+hy,B,null,0);                         // encosto do banco
-  prisma([[.34,-.32],[.4,-.34],[.46,-.5],[.4,-.5]],.3,X,Z+hz,Y+hy,B,null,0);                            // volante
+  const z0=v[0],z1=v[1],y0=v[2],y1=v[3],hz=z1-(z1-z0)*.34,hy=y0+(y1-y0)*.50;
+  malhas.push({x:X,y:Y+hy,z:Z+hz,cor:'#000000',malha:MJOE,mate:1});
 }
-/* ---------- MOTOS: malha do jogador + rodas do jogo + piloto todo preto em cima ---------- */
-function membro(p0,p1,t,w,X,Z,Y,cor){   // segmento grosso (coxa, canela, braço) entre dois pontos [z,y]
-  const dz=p1[0]-p0[0],dy=p1[1]-p0[1],l=Math.hypot(dz,dy)||1,nz=-dy/l*t/2,ny=dz/l*t/2;
-  prisma([[p0[0]+nz,p0[1]+ny],[p1[0]+nz,p1[1]+ny],[p1[0]-nz,p1[1]-ny],[p0[0]-nz,p0[1]-ny]],w,X,Z,Y,cor,null,0)}
-function pilotoMoto(X,Y,Z,M){
-  const s=Math.max(.85,Math.min(1.1,M.sela[1]/1.25)),P='#040405',a=M.inc*Math.PI/180;
-  const H=[M.sela[0]-.02*s,M.sela[1]+.1*s];
-  const O=[Math.cos(a),Math.sin(a)];
-  const Om=[H[0]+O[0]*.5*s,H[1]+O[1]*.5*s];                                   // ombros
-  const cab=[Om[0]+Math.cos(a+.35)*.2*s,Om[1]+Math.sin(a+.35)*.2*s];            // cabeça
-  const mao=[M.guid[0],M.guid[1]+.03],joelho=[H[0]+.36*s,H[1]-.14*s],peg=[H[0]+.02*s,M.sela[1]*.36];
-  const cot=[(Om[0]+mao[0])/2,(Om[1]+mao[1])/2-.1*s];
-  membro(H,Om,.3*s,.28,X,Z,Y,P);                                                // tronco
-  membro(H,joelho,.17*s,.24,X,Z,Y,P);membro(joelho,peg,.13*s,.22,X,Z,Y,P);     // perna
-  membro(Om,cot,.1*s,.1,X,Z,Y,P);membro(cot,mao,.09*s,.1,X,Z,Y,P);             // braço
-  const cap=[];for(let i=0;i<10;i++){const q=i/10*6.283;cap.push([cab[0]+Math.cos(q)*.14*s,cab[1]+Math.sin(q)*.15*s])}
-  prisma(cap,.24,X,Z,Y,P,null,0);                                               // capacete
-  prisma([[cab[0]+.04*s,cab[1]-.01*s],[cab[0]+.15*s,cab[1]+.02*s],[cab[0]+.14*s,cab[1]-.05*s],[cab[0]+.04*s,cab[1]-.06*s]],.26,X,Z,Y,'#1d2230',null,1);   // viseira
-  prisma([[peg[0]-.12*s,peg[1]-.03],[peg[0]+.17*s,peg[1]-.03],[peg[0]+.17*s,peg[1]+.05],[peg[0]-.1*s,peg[1]+.07]],.22,X,Z,Y,P,null,0)   // bota
-}
-function moto(spec,X,Y,Z,giro,e,M,MALHA){
-  pilotoMoto(X,Y,Z,M);
-  for(const z of M.eixo)roda(X+.04,M.raio,Z+z,1,spec.roda,giro,M.raio);
+/* ---------- MOTOS: malha do jogador + rodas originais que giram + Joe de capacete ---------- */
+function moto(spec,X,Y,Z,giro,e,M,MALHA,PIL,CAP,RD){
+  malhas.push({x:X,y:Y,z:Z,cor:'#000000',malha:PIL,mate:1});
+  malhas.push({x:X,y:Y,z:Z,cor:'#000000',malha:CAP});
+  malhas.push({x:X,y:Y,z:Z,cor:'#000000',malha:RD.f,pv:RD.pf,ang:-giro*.34/RD.rf});
+  malhas.push({x:X,y:Y,z:Z,cor:'#000000',malha:RD.r,pv:RD.pr,ang:-giro*.34/RD.rr});
   malhas.push({x:X,y:Y,z:Z,cor:spec.cor,malha:MALHA});
   const tz=Z+M.lant[0],fz=Z+M.luz[0];
   if(cam.z<tz)brilho(X+.1,Y+M.lant[1],tz-.03,.22,'#ff2020',.45);
@@ -307,9 +287,9 @@ function carro0(spec,X,Z,e){
   if(spec.carro===3){golf(spec,X,Y+.05,Z,giro,e);return}
   if(spec.carro===4){opala(spec,X,Y+.05,Z,giro,e);return}
   if(spec.carro===5){f147(spec,X,Y+.05,Z,giro,e);return}
-  if(spec.carro===6){moto(spec,X,Y+.05,Z,giro,e,TITAN,MALHA_TITAN);return}
-  if(spec.carro===7){moto(spec,X,Y+.05,Z,giro,e,AFRICA,MALHA_AFRICA);return}
-  if(spec.carro===8){moto(spec,X,Y+.05,Z,giro,e,BMW,MALHA_BMW);return}
+  if(spec.carro===6){moto(spec,X,Y+.05,Z,giro,e,TITAN,MALHA_TITAN,MJOE_T,MCAP_T,MRODAS_T);return}
+  if(spec.carro===7){moto(spec,X,Y+.05,Z,giro,e,AFRICA,MALHA_AFRICA,MJOE_A,MCAP_A,MRODAS_A);return}
+  if(spec.carro===8){moto(spec,X,Y+.05,Z,giro,e,BMW,MALHA_BMW,MJOE_B,MCAP_B,MRODAS_B);return}
   if(spec.carro===1){uno(spec,X,Y+.05,Z,giro,e);return}
   if(spec.carro===2){chevette(spec,X,Y+.05,Z,giro,e);return}
   c.eixo.forEach(z=>{for(const l of [-1,1])roda(X+l*(h-.06),.34,Z+z,l,spec.roda,giro)});
