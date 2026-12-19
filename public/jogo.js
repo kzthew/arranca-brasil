@@ -3,15 +3,16 @@ const $=id=>document.getElementById(id);
 
 /* ---------- MOTOR 3D EM WEBGL (feito aqui) ---------- */
 const cv=$('c'),g=cv.getContext('2d'),fundo=$('fundo'),gf=fundo.getContext('2d'),glc=$('gl');
-const gl=glc.getContext('webgl',{antialias:true,premultipliedAlpha:true});
+const gl=glc.getContext('webgl',{antialias:(devicePixelRatio||1)<1.5,premultipliedAlpha:true,powerPreference:'high-performance'});
 let W=0,H=0,cam={x:0,y:3,z:0,yaw:0,pitch:0,f:500,cy:0};
-function redim(){const k=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+let escRes=Math.min(devicePixelRatio||1,1.5),tetoRes=Math.min(devicePixelRatio||1,2);   // resolução interna: sobe e desce sozinha conforme o aparelho aguenta
+function redim(){const k=escRes;W=innerWidth;H=innerHeight;
   for(const c of [cv,fundo,glc]){c.width=W*k;c.height=H*k}g.setTransform(k,0,0,k,0,0);gf.setTransform(k,0,0,k,0,0);if(gl)gl.viewport(0,0,glc.width,glc.height)}
 addEventListener('resize',redim);
 const VS=`attribute vec3 p;attribute vec3 n;attribute vec4 c;attribute float m;attribute vec2 uv;varying vec2 vuv;
-uniform mediump vec3 cp;uniform vec3 off;uniform vec4 rot;uniform vec3 proj;uniform float dx;uniform vec2 pv;uniform float ang;
+uniform mediump vec3 cp;uniform vec3 off;uniform vec4 rot;uniform vec3 proj;uniform float dx;uniform vec2 pv;uniform float ang;uniform float esc;
 varying vec3 vn,vw;varying vec4 vc;varying float vm,vz;
-void main(){vec3 pp=p,nn=n;if(ang!=0.){float ca=cos(ang),sa=sin(ang);vec2 d=pp.yz-pv;pp.yz=pv+vec2(d.x*ca-d.y*sa,d.x*sa+d.y*ca);nn.yz=vec2(n.y*ca-n.z*sa,n.y*sa+n.z*ca);}vec3 w=pp+off;vec3 q=w-cp;float x=q.x*rot.x-q.z*rot.y,z1=q.x*rot.y+q.z*rot.x;
+void main(){vec3 pp=p*esc,nn=n;if(ang!=0.){float ca=cos(ang),sa=sin(ang);vec2 d=pp.yz-pv;pp.yz=pv+vec2(d.x*ca-d.y*sa,d.x*sa+d.y*ca);nn.yz=vec2(n.y*ca-n.z*sa,n.y*sa+n.z*ca);}vec3 w=pp+off;vec3 q=w-cp;float x=q.x*rot.x-q.z*rot.y,z1=q.x*rot.y+q.z*rot.x;
 float y=q.y*rot.z-z1*rot.w,z=z1*rot.z+q.y*rot.w;
 float N=.3,F=500.;gl_Position=vec4(x*proj.x+dx*z,y*proj.y+proj.z*z,z*(F+N)/(F-N)-2.*F*N/(F-N),z);
 vn=nn;vw=w;vc=c;vm=m;vz=z;vuv=uv;}`;
@@ -41,7 +42,8 @@ if(gl){
   prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
   buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   for(const [n,t,o] of [['p',3,0],['n',3,3],['c',4,6],['m',1,10]]){const l=gl.getAttribLocation(prog,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,t,gl.FLOAT,false,44,o*4)}
-  for(const n of ['dx','cp','rot','proj','off','tex','usaTex','tinta','ref','acv','vp','pv','ang','mate'])uni[n]=gl.getUniformLocation(prog,n);
+  for(const n of ['dx','cp','rot','proj','off','tex','usaTex','tinta','ref','acv','vp','pv','ang','mate','esc'])uni[n]=gl.getUniformLocation(prog,n);
+  gl.useProgram(prog);gl.uniform1f(uni.esc,1);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.BLEND);
 }
 redim();
@@ -91,9 +93,25 @@ function criaMalha(M){
   for(let i=0;i<q.length;i++)v[i]=q[i]/(i%8<6?1000:16000);
   m.n=v.length/8;m.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER,buf); // as listas dinâmicas não podem cair no buffer do modelo
-  if(M.i){const c=atob(M.i),w=new Uint8Array(c.length);for(let i=0;i<c.length;i++)w[i]=c.charCodeAt(i);
-    m.idx=gl.createBuffer();m.n=w.length/2;gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.idx);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,w,gl.STATIC_DRAW)}
-  const img=new Image();img.onload=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  let iw=null;
+  if(M.i){const c=atob(M.i),w=new Uint8Array(c.length);for(let i=0;i<c.length;i++)w[i]=c.charCodeAt(i);iw=new Uint16Array(w.buffer);
+    m.idx=gl.createBuffer();m.n=iw.length;gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.idx);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,iw,gl.STATIC_DRAW)}
+  const img=new Image();img.onload=()=>{
+    // separa os triângulos de vidro dos opacos: cada passada desenha só o que precisa (metade do trabalho da placa de vídeo)
+    try{
+      const cn=document.createElement('canvas');cn.width=img.width;cn.height=img.height;const cx=cn.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0);
+      const Wt=img.width,Ht=img.height,mh=Ht>>1,mk=cx.getImageData(0,mh,Wt,mh).data;
+      const vid=(a,b2,c2)=>{const U=(v[a*8+6]+v[b2*8+6]+v[c2*8+6])/3,V=(v[a*8+7]+v[b2*8+7]+v[c2*8+7])/3;
+        const px=Math.max(0,Math.min(Wt-1,(U*Wt)|0)),py=Math.max(0,Math.min(mh-1,(V*Ht)|0)),o=(py*Wt+px)*4;return mk[o+1]>=128&&mk[o]<77};
+      const nt=Math.floor(m.n/3),op=[],gv=[];
+      if(iw){for(let t=0;t<nt;t++){const a=iw[t*3],b2=iw[t*3+1],c2=iw[t*3+2];(vid(a,b2,c2)?gv:op).push(a,b2,c2)}
+        const nw=new Uint16Array(op.length+gv.length);nw.set(op);nw.set(gv,op.length);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.idx);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,nw,gl.STATIC_DRAW);m.nOp=op.length;m.nGl=gv.length}
+      else{const o1=[],g1=[];for(let t=0;t<nt;t++){(vid(t*3,t*3+1,t*3+2)?g1:o1).push(t)}
+        const nv=new Float32Array(v.length);let p=0;for(const t of o1){nv.set(v.subarray(t*24,t*24+24),p);p+=24}for(const t of g1){nv.set(v.subarray(t*24,t*24+24),p);p+=24}
+        gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);gl.bufferData(gl.ARRAY_BUFFER,nv,gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,buf);m.nOp=o1.length*3;m.nGl=g1.length*3}
+    }catch(e){}
+    const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);m.tex=t};
   img.src=M.tex;return m;
@@ -109,10 +127,11 @@ function desenharMalhas(passe){
   gl.disableVertexAttribArray(C);gl.disableVertexAttribArray(M);gl.vertexAttrib4f(C,1,1,1,1);gl.vertexAttrib1f(M,1);
   gl.uniform1f(uni.usaTex,1);
   for(const m of malhas){const M2=m.malha;if(!M2.tex)continue;
+    const ini=M2.nGl===undefined?0:(passe?M2.nOp:0),qt=M2.nGl===undefined?M2.n:(passe?M2.nGl:M2.nOp);if(!qt)continue;
     gl.bindBuffer(gl.ARRAY_BUFFER,M2.buf);gl.bindTexture(gl.TEXTURE_2D,M2.tex);gl.uniform1f(uni.ref,M2.ref);
     gl.vertexAttribPointer(P,3,gl.FLOAT,false,32,0);gl.vertexAttribPointer(N,3,gl.FLOAT,false,32,12);gl.vertexAttribPointer(U,2,gl.FLOAT,false,32,24);
-    const c=rgba(m.cor);gl.uniform3f(uni.tinta,c[0],c[1],c[2]);{const A=ACABS[m.acab|0]||ACABS[0];gl.uniform3f(uni.acv,A[0],A[1],A[2])}gl.uniform3f(uni.off,m.x,m.y,m.z);gl.uniform1f(uni.mate,m.mate?1:0);gl.uniform1f(uni.ang,m.ang||0);if(m.pv)gl.uniform2f(uni.pv,m.pv[0],m.pv[1]);if(M2.idx){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,M2.idx);gl.drawElements(gl.TRIANGLES,M2.n,gl.UNSIGNED_SHORT,0)}else gl.drawArrays(gl.TRIANGLES,0,M2.n)}
-  if(passe)malhas.length=0;gl.uniform1f(uni.vp,0);gl.depthMask(true);gl.uniform1f(uni.usaTex,0);gl.uniform3f(uni.off,0,0,0);gl.uniform1f(uni.ang,0);gl.uniform1f(uni.mate,0);
+    const c=rgba(m.cor);gl.uniform3f(uni.tinta,c[0],c[1],c[2]);{const A=ACABS[m.acab|0]||ACABS[0];gl.uniform3f(uni.acv,A[0],A[1],A[2])}gl.uniform3f(uni.off,m.x,m.y,m.z);gl.uniform1f(uni.mate,m.mate?1:0);gl.uniform1f(uni.esc,m.esc||1);gl.uniform1f(uni.ang,m.ang||0);if(m.pv)gl.uniform2f(uni.pv,m.pv[0],m.pv[1]);if(M2.idx){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,M2.idx);gl.drawElements(gl.TRIANGLES,qt,gl.UNSIGNED_SHORT,ini*2)}else gl.drawArrays(gl.TRIANGLES,ini,qt)}
+  if(passe)malhas.length=0;gl.uniform1f(uni.vp,0);gl.depthMask(true);gl.uniform1f(uni.usaTex,0);gl.uniform3f(uni.off,0,0,0);gl.uniform1f(uni.ang,0);gl.uniform1f(uni.mate,0);gl.uniform1f(uni.esc,1);
   // volta ao formato das listas dinâmicas
   gl.disableVertexAttribArray(U);gl.enableVertexAttribArray(C);gl.enableVertexAttribArray(M);gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   for(const [n,t,o] of [[P,3,0],[N,3,3],[C,4,6],[M,1,10]])gl.vertexAttribPointer(n,t,gl.FLOAT,false,44,o*4);
@@ -156,8 +175,8 @@ function opala(spec,X,Y,Z,giro,e){
 /* motorista: o personagem "Joe" (sem capacete) sentado, visto pelo vidro transparente */
 function motorista(X,Y,Z,v){
   if(!v)return;
-  const z0=v[0],z1=v[1],y0=v[2],y1=v[3],hz=z1-(z1-z0)*.34,hy=y0+(y1-y0)*.50;
-  malhas.push({x:X,y:Y+hy,z:Z+hz,cor:'#000000',malha:MJOE,mate:1});
+  const z0=v[0],z1=v[1],y0=v[2],y1=v[3],hz=z1-(z1-z0)*.34,hy=y0+(y1-y0)*.42;
+  malhas.push({x:X,y:Y+hy,z:Z+hz,cor:'#000000',malha:MJOE,mate:1,esc:Math.min(1.3,2.9*(y1-y0))});
 }
 /* ---------- MOTOS: malha do jogador + rodas originais que giram + Joe de capacete ---------- */
 function moto(spec,X,Y,Z,giro,e,M,MALHA,PIL,CAP,RD){
@@ -784,7 +803,16 @@ function hud(){
   $('bNos').disabled=eu.nos<=0;$('bNos').style.setProperty('--p',(nm?clamp(eu.nos/nm,0,1)*100:0)+'%');
   $('bMl').textContent=T('MARCHA');$('bMarcha').style.opacity=eu.largou?1:.4;$('bGas').style.visibility=eu.largou?'hidden':'visible';
 }
+let _t0=0,_ema=16,_n=0,_bom=0,_sub=0,_pulo=0;
+function adaptaRes(){   // mede o tempo de cada quadro; se pesar, baixa a resolução interna (e volta a subir se sobrar folga)
+  const p=performance.now(),dt=p-_t0;_t0=p;if(dt>250||dt<=0)return;_ema=_ema*.92+dt*.08;
+  if(++_n<40)return;_n=0;
+  if(_ema>24&&escRes>.8){escRes=Math.max(.8,escRes-.2);if(p-_sub<8000)tetoRes=escRes;redim();_bom=0}
+  else if(_ema<18.5){if(++_bom>=8&&escRes<tetoRes-.01){escRes=Math.min(tetoRes,escRes+.15);_sub=p;redim();_bom=0}}else _bom=0;
+}
 function quadro(){
+  if(tela!=='corrida'&&(_pulo^=1)){requestAnimationFrame(quadro);return}   // menus e oficina rodam a 30 quadros: mesma aparência, metade do esforço
+  adaptaRes();
   const t=agora(),retrato=W<H;
   if(musCustom&&musEl){musEl.volume=tela==='corrida'?.4:.8;if(!musOn){if(!musEl.paused)musEl.pause()}else if(musEl.paused&&t-musTent>1500){musTent=t;musEl.play().catch(()=>{})}}
   g.clearRect(0,0,W,H);

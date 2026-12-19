@@ -10,7 +10,24 @@ let SEGREDO=process.env.SEGREDO;
 if(!SEGREDO){try{SEGREDO=fs.readFileSync(ARQS,'utf8')}catch(e){SEGREDO=crypto.randomBytes(32).toString('hex');fs.writeFileSync(ARQS,SEGREDO)}}
 // se o arquivo de contas estiver corrompido o servidor para, em vez de apagar tudo
 const contas=Object.assign(Object.create(null),fs.existsSync(ARQ)?JSON.parse(fs.readFileSync(ARQ,'utf8')):{});
-function gravar(){fs.writeFileSync(ARQ+'.tmp',JSON.stringify(contas));fs.renameSync(ARQ+'.tmp',ARQ)}
+/* Banco de dados (PostgreSQL) opcional: com a variável DATABASE_URL as contas ficam guardadas lá, e sobrevivem a reinícios
+   do servidor. Sem ela, só o arquivo em disco (no plano grátis do Render o disco é apagado quando o serviço dorme). */
+const PG=process.env.DATABASE_URL?require('./pg.js')(process.env.DATABASE_URL):null;
+const noBanco=Object.create(null);let pgTimer=null;
+function gravar(){fs.writeFileSync(ARQ+'.tmp',JSON.stringify(contas));fs.renameSync(ARQ+'.tmp',ARQ);if(PG){clearTimeout(pgTimer);pgTimer=setTimeout(salvaBanco,300)}}
+async function salvaBanco(){
+  let falhou=false;
+  for(const k of Object.keys(contas)){const j=JSON.stringify(contas[k]);if(noBanco[k]===j)continue;
+    try{await PG.salva(k,j);noBanco[k]=j}catch(e){falhou=true;console.error('banco: não salvou',k,'-',e.message)}}
+  if(falhou){clearTimeout(pgTimer);pgTimer=setTimeout(salvaBanco,10000)}
+}
+async function carregaBanco(){
+  if(!PG)return;
+  await PG.iniciar();const linhas=await PG.todas();let n=0;
+  for(const [k,j] of linhas){try{contas[k]=JSON.parse(j);noBanco[k]=j;n++}catch(e){console.error('banco: conta ilegível',k)}}
+  console.log('Banco de dados conectado:',n,'conta(s) carregada(s)');
+  salvaBanco();   // contas que só existiam no arquivo vão para o banco
+}
 const hmac=t=>crypto.createHmac('sha256',SEGREDO).update(t).digest('base64url');
 const igual=(a,b)=>a.length===b.length&&crypto.timingSafeEqual(Buffer.from(a),Buffer.from(b));
 const hashSenha=(s,sal)=>crypto.scryptSync(s,sal,32).toString('hex');
@@ -116,7 +133,10 @@ const OPS={
   },
   voltar(ws,m){
     const [k,a]=String(m.token||'').split('.');
-    if(!contas[k]){const x=abrirSelo(m.selo);return envia(ws,{t:'deslogado',m:x?'O servidor perdeu os dados. Entre com nome e senha para recuperar.':''})}
+    if(!contas[k]){   // o servidor perdeu o disco: a cópia assinada que está no aparelho traz a conta de volta, sem pedir senha de novo
+      const x=abrirSelo(m.selo);
+      if(x&&a&&String(x.nome).toLowerCase()===k&&igual(k+'.'+hmac('token'+k+x.sal),k+'.'+a)){contas[k]=x;gravar();return logar(ws,k)}
+      return envia(ws,{t:'deslogado',m:x?'O servidor perdeu os dados. Entre com nome e senha para recuperar.':''})}
     if(!a||!igual(token(k),k+'.'+a))return envia(ws,{t:'deslogado',m:''});
     logar(ws,k);
   },
@@ -223,7 +243,11 @@ srv.on('upgrade',(q,sock)=>{
   });
   sock.on('error',fim);sock.on('close',fim);
 });
-srv.listen(PORTA,()=>{
+let subiu=false;
+function sobe(){if(subiu)return;subiu=true;srv.listen(PORTA,()=>{
   console.log('Arrancada BR ligado!\n  Neste computador:  http://localhost:'+PORTA);
   for(const l of Object.values(os.networkInterfaces()).flat())if(l.family==='IPv4'&&!l.internal)console.log('  Na mesma rede:     http://'+l.address+':'+PORTA);
-});
+  console.log(PG?'  Contas: banco de dados PostgreSQL':'  Contas: arquivo em disco (defina DATABASE_URL para usar um banco)');
+})}
+// espera o banco responder (no máximo 12 s) antes de abrir para os jogadores, para ninguém entrar numa lista de contas vazia
+Promise.race([carregaBanco().catch(e=>console.error('banco: não conectou -',e.message)),new Promise(r=>setTimeout(r,12000))]).then(sobe);

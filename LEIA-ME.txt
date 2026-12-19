@@ -21,6 +21,12 @@ O disco é apagado quando ele reinicia, mas cada aparelho guarda uma cópia assi
 
 OUTRA OPÇÃO - Render (precisa de GitHub): veja render.yaml. Plano grátis dorme após 15 minutos.
 
+CONTAS SALVAS (banco de dados)
+  Sem configurar nada, as contas ficam num arquivo em disco, e o aparelho do jogador guarda uma cópia assinada que
+  traz a conta de volta sozinha se o servidor perder o disco. Para guardar de verdade num banco PostgreSQL, crie um
+  banco (no Render: New > PostgreSQL) e coloque o endereço dele na variável DATABASE_URL do serviço (use a
+  "Internal Database URL"). O servidor cria a tabela sozinho e passa as contas do arquivo para o banco.
+
 MÚSICA E SONS
 A música é o arquivo public/musica.mp3 (toca sempre, em loop, crédito "Tribo da Periferia").
 Para trocar, coloque outro musica.mp3 (ou .m4a/.ogg/.wav) no lugar. Sem o arquivo, fica sem música.
