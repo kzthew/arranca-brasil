@@ -26,18 +26,25 @@ const CARROS=[
  {nome:'Hunda Titã 160',moto:1,preco:7000,nv:1,cv:22,kg:185,tr:'T',w:.5,eixo:[.875,-.875],corpo:[[-1.4,.3],[1.28,.3]],teto:[[0,1]]},
  {nome:'Hunda África Twim',moto:1,preco:32000,nv:3,cv:78,kg:255,tr:'T',w:.5,eixo:[.906,-.906],corpo:[[-1.38,.3],[1.1,.3]],teto:[[0,1]]},
  {nome:'BMV S1000 RRR',moto:1,preco:95000,nv:5,cv:128,kg:238,tr:'T',w:.5,eixo:[.93,-.93],corpo:[[-1.1,.3],[1.13,.3]],teto:[[0,1]]},
+ {nome:'Sívico Si 2.0',preco:42000,nv:3,cv:197,kg:1180,tr:'D',w:1.7,eixo:[1.359,-1.314],
+  corpo:[[-2.2,.34],[2.2,.34],[2.22,.7],[1.9,.82],[.9,.92],[-2.2,.98]],
+  teto:[[-1.45,.95],[.75,.92],[.15,1.38],[-1.05,1.38]]},
+ {nome:'Savera G3 1.8',preco:21000,nv:2,cv:112,kg:1010,tr:'D',w:1.65,eixo:[1.41,-1.352],
+  corpo:[[-2.2,.36],[2.2,.36],[2.22,.74],[1.9,.9],[.9,.98],[-2.2,1.0]],
+  teto:[[-.65,.98],[.9,.98],[.3,1.38],[-.6,1.38]]},
 ];
 const UPS=[['motor','Motor (preparação)',700],['turbo','Turbo',900],['pneu','Pneu de arrancada',500],
  ['cambio','Câmbio forjado',600],['peso','Alívio de peso',450],['nos','Nitro',650],
- ['escape','Escapamento esportivo',500],['susp','Suspensão esportiva',550],['dif','Diferencial autoblocante',600],['inter','Intercooler',700]];
+ ['escape','Escapamento esportivo',500],['susp','Suspensão esportiva',550],['dif','Diferencial autoblocante',600],['inter','Intercooler',700],['v6','Motor V6',2600]];
+const MAXUP={v6:1};const maxUp=k=>MAXUP[k]||3;
 const CORES=['#d3222a','#ffd21f','#1565c0','#1b9e4b','#f2f2f2','#17171c','#ff6a00','#8e24aa','#ff4fa3','#00b8d4','#8bc34a','#9aa0a8','#5d4037','#0d2a6b','#7b1530','#f1e3b0','#009688','#555a63','#3949ab','#ffb300','#b71c1c','#e65100','#f9a825','#c0ca33','#2e7d32','#00695c','#00acc1','#0288d1','#1a237e','#4a148c','#ad1457','#6d4c41','#bcaaa4','#cfd8dc','#37474f','#263238','#d4af37','#b87333','#7cff6b','#ff2d95'];
 const precoUp=(carro,k,nivel)=>Math.round(UPS.find(u=>u[0]===k)[2]*(nivel+1)*(1+(CARROS[carro]?CARROS[carro].nv:carro)*.35)/50)*50;
 const VMARCHA=[13,23,33,43,55];
 function novoEstado(spec){
   const c=CARROS[spec.carro],u=spec.up;
   return {spec,d:0,v:0,r:.15,m:0,boost:0,nos:u.nos?1+u.nos*.7:0,nosOn:false,troca:0,afoga:0,patina:0,calor:0,quebrou:false,largou:false,
-   kg:c.kg*(1-u.peso*.06),W:c.cv*(1+u.motor*.18+(u.escape|0)*.05)*735*1.15,turbo:u.turbo*.22*(1+(u.inter|0)*.12),inter:u.inter|0,
-   mu:1.0+u.pneu*.17+(u.susp|0)*.06+c.nv*.04,tr:(c.tr==='T'?.66:.63)+(u.dif|0)*.025,top:1+u.motor*.04+u.turbo*.04+c.nv*.025,ttroca:.26-u.cambio*.05};
+   kg:c.kg*(1-u.peso*.06),W:c.cv*(1+u.motor*.18+(u.escape|0)*.05)*(1+(u.v6|0)*.24)*735*1.15,turbo:u.turbo*.22*(1+(u.inter|0)*.12),inter:u.inter|0,
+   mu:1.0+u.pneu*.17+(u.susp|0)*.06+c.nv*.04,tr:(c.tr==='T'?.66:.63)+(u.dif|0)*.025,top:1+u.motor*.04+u.turbo*.04+(u.v6|0)*.03+c.nv*.025,ttroca:.26-u.cambio*.05};
 }
 const zonaLarga=e=>{const c=.52+e.spec.up.pneu*.04;return [c-.09,c+.09]};
 function largar(e){
@@ -98,7 +105,7 @@ function criaCpu(eu,dist,rnd){
   const ref=simular({carro:eu.carro,up:base},dist,null,.91).et,forte=rnd()<(dist===1500?.4:.1),alvo=ref*(forte?.925:.995);
   let m=null;
   for(let c=0;c<CARROS.length;c++)for(const dl of [-3,-2,-1,0,1]){
-    const up={};for(const [k] of UPS)up[k]=clamp(base[k]+dl,0,3);
+    const up={};for(const [k] of UPS)up[k]=clamp(base[k]+dl,0,maxUp(k));
     const et=simular({carro:c,up},dist,null,.91).et,s=Math.abs(et/alvo-1)+rnd()*.012;
     if(!m||s<m.s)m={s,carro:c,up}}
   const spec={carro:m.carro,up:m.up},z=zonaLarga(novoEstado(spec));
@@ -107,6 +114,6 @@ function criaCpu(eu,dist,rnd){
   const x=simular(spec,dist,p.r,p.troca);
   return {carro:m.carro,up:m.up,p,x,forte};
 }
-const api={CARROS,UPS,CORES,precoUp,novoEstado,zonaLarga,largar,trocar,passo,piloto,simular,criaCpu,clamp};
+const api={CARROS,UPS,MAXUP,maxUp,CORES,precoUp,novoEstado,zonaLarga,largar,trocar,passo,piloto,simular,criaCpu,clamp};
 if(typeof module!=='undefined')module.exports=api;else Object.assign(raiz,api);
 })(this);

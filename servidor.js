@@ -147,7 +147,7 @@ const LOGADO={
     if(c.grana<car.preco)return erro(ws,'Dinheiro insuficiente.');
     c.grana-=car.preco;c.donos.push(m.i);c.ups[m.i]=semUps();c.carro=m.i},
   usarCarro(ws,c,m){if(c.donos.includes(m.i))c.carro=m.i},
-  comprarUp(ws,c,m){const u=c.ups[c.carro];if(!F.UPS.some(x=>x[0]===m.k)||(u[m.k]|0)>=3)return;
+  comprarUp(ws,c,m){const u=c.ups[c.carro];if(!F.UPS.some(x=>x[0]===m.k)||(u[m.k]|0)>=F.maxUp(m.k))return;
     const p=F.precoUp(c.carro,m.k,u[m.k]|0);if(c.grana<p)return erro(ws,'Dinheiro insuficiente.');c.grana-=p;u[m.k]=(u[m.k]|0)+1},
   visual(ws,c,m){if(typeof m.cor==='string'&&/^#[0-9a-f]{6}$/i.test(m.cor))c.cor=m.cor.toLowerCase();
     for(const [k,max] of [['roda',12],['est',4],['aro',3],['freio',4],['faixa',4],['asa',4],['asaC',5],['neon',7],['acab',4],['baixo',3],['farol',5],['fogo',3]])if(Number.isInteger(m[k]))c[k]=F.clamp(m[k],0,max)},
@@ -196,7 +196,7 @@ function mensagem(ws,m){
 }
 
 /* ---- arquivos ---- */
-const TIPOS={'/':['index.html','text/html'],'/fisica.js':['fisica.js','text/javascript'],'/idioma.js':['idioma.js','text/javascript'],'/motores.js':['motores.js','text/javascript'],'/contagem.js':['contagem.js','text/javascript'],'/fundo.js':['fundo.js','text/javascript'],'/jogo.js':['jogo.js','text/javascript'],'/chevette.js':['chevette.js','text/javascript'],'/fusca.js':['fusca.js','text/javascript'],'/uno.js':['uno.js','text/javascript'],'/f147.js':['f147.js','text/javascript'],'/moto_titan.js':['moto_titan.js','text/javascript'],'/moto_africa.js':['moto_africa.js','text/javascript'],'/moto_bmw.js':['moto_bmw.js','text/javascript'],'/rodas_titan.js':['rodas_titan.js','text/javascript'],'/rodas_africa.js':['rodas_africa.js','text/javascript'],'/rodas_bmw.js':['rodas_bmw.js','text/javascript'],'/piloto.js':['piloto.js','text/javascript'],'/golf.js':['golf.js','text/javascript'],'/opala.js':['opala.js','text/javascript']};
+const TIPOS={'/':['index.html','text/html'],'/fisica.js':['fisica.js','text/javascript'],'/idioma.js':['idioma.js','text/javascript'],'/motores.js':['motores.js','text/javascript'],'/contagem.js':['contagem.js','text/javascript'],'/fundo.js':['fundo.js','text/javascript'],'/jogo.js':['jogo.js','text/javascript'],'/chevette.js':['chevette.js','text/javascript'],'/fusca.js':['fusca.js','text/javascript'],'/uno.js':['uno.js','text/javascript'],'/f147.js':['f147.js','text/javascript'],'/moto_titan.js':['moto_titan.js','text/javascript'],'/moto_africa.js':['moto_africa.js','text/javascript'],'/moto_bmw.js':['moto_bmw.js','text/javascript'],'/rodas_titan.js':['rodas_titan.js','text/javascript'],'/rodas_africa.js':['rodas_africa.js','text/javascript'],'/rodas_bmw.js':['rodas_bmw.js','text/javascript'],'/piloto.js':['piloto.js','text/javascript'],'/golf.js':['golf.js','text/javascript'],'/civic.js':['civic.js','text/javascript'],'/saveiro.js':['saveiro.js','text/javascript'],'/opala.js':['opala.js','text/javascript']};
 const AUDIO={'.mp3':'audio/mpeg','.m4a':'audio/mp4','.ogg':'audio/ogg','.wav':'audio/wav'};
 const arqMusica=()=>{for(const e in AUDIO){const f=path.join(__dirname,'public','musica'+e);if(fs.existsSync(f))return [f,AUDIO[e],e]}return null};
 const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0],a=TIPOS[u];

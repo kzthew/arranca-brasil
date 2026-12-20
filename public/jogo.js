@@ -116,7 +116,7 @@ function criaMalha(M){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);m.tex=t};
   img.src=M.tex;return m;
 }
-const MALHA_FUSCA=criaMalha(FUSCA),MALHA_UNO=criaMalha(UNO),MALHA_147=criaMalha(F147),MALHA_TITAN=criaMalha({...TITAN,...TITAN.blocos[0]}),MALHA_AFRICA=criaMalha({...AFRICA,...AFRICA.blocos[0]}),MALHA_BMW=criaMalha({...BMW,...BMW.blocos[0]}),MALHA_OPALA=criaMalha({...OPALA,...OPALA.blocos[0]}),MALHAS_GOLF=GOLF.blocos.map(b=>criaMalha({...GOLF,...b}));
+const MALHA_FUSCA=criaMalha(FUSCA),MALHA_UNO=criaMalha(UNO),MALHA_147=criaMalha(F147),MALHA_TITAN=criaMalha({...TITAN,...TITAN.blocos[0]}),MALHA_AFRICA=criaMalha({...AFRICA,...AFRICA.blocos[0]}),MALHA_BMW=criaMalha({...BMW,...BMW.blocos[0]}),MALHA_OPALA=criaMalha({...OPALA,...OPALA.blocos[0]}),MALHA_CIVIC=criaMalha(CIVIC),MALHA_SAVEIRO=criaMalha(SAVEIRO),MALHAS_GOLF=GOLF.blocos.map(b=>criaMalha({...GOLF,...b}));
 const MJOE=criaMalha(JOE_CAR),MJOE_T=criaMalha(JOE_TITAN),MJOE_A=criaMalha(JOE_AFRICA),MJOE_B=criaMalha(JOE_BMW),MCAP_T=criaMalha(CAP_TITAN),MCAP_A=criaMalha(CAP_AFRICA),MCAP_B=criaMalha(CAP_BMW);
 const rodasMoto=R=>({f:criaMalha({...R,...R.f}),r:criaMalha({...R,...R.r}),pf:R.pf,pr:R.pr,rf:R.rf,rr:R.rr});
 const MRODAS_T=rodasMoto(RODAS_TITAN),MRODAS_A=rodasMoto(RODAS_AFRICA),MRODAS_B=rodasMoto(RODAS_BMW);
@@ -201,6 +201,18 @@ function f147(spec,X,Y,Z,giro,e){
     if(e&&e.nosOn){const x=X+l*.4,k=.5+Math.random()*.7;poli([[x-.08,.34,tz],[x+.08,.34,tz],[x,.34,tz-k]],'#4fd8ff',2);brilho(x,.34,tz-.3,.35,'#40b0ff',.8)}
   }
   if(spec.asa)asaTipo(spec,X,Z-1.6,1.3+Y-.1,1.2,.14,.4,true);
+}
+function sedan(spec,X,Y,Z,giro,e,D,MALHA,comp,larg,lam,lamY){
+  motorista(X,Y,Z,D.vidro);
+  for(const z of D.eixo)for(const l of [-1,1])roda(X+l*D.bitola,D.raio,Z+z,l,spec.roda,giro,D.raio);
+  malhas.push({x:X,y:Y,z:Z,cor:spec.cor,malha:MALHA});
+  const tz=Z-comp,fz=Z+comp;
+  for(const l of [-1,1]){
+    if(cam.z<tz)brilho(X+l*larg,Y+lamY,tz-.03,.28,'#ff2020',.4);
+    brilho(X+l*(larg-.05),Y+lamY-.12,fz+.03,.34,'#fff2b0',.35);
+    if(e&&e.nosOn){const x=X+l*.42,k=.5+Math.random()*.7;poli([[x-.08,.34,tz],[x+.08,.34,tz],[x,.34,tz-k]],'#4fd8ff',2);brilho(x,.34,tz-.3,.35,'#40b0ff',.8)}
+  }
+  if(spec.asa)asaTipo(spec,X,Z-comp+.2,1.35+Y-.1,1.25,.14,.4,true);
 }
 function uno(spec,X,Y,Z,giro,e){
   motorista(X,Y,Z,UNO.vidro);
@@ -306,6 +318,8 @@ function carro0(spec,X,Z,e){
   if(spec.carro===3){golf(spec,X,Y+.05,Z,giro,e);return}
   if(spec.carro===4){opala(spec,X,Y+.05,Z,giro,e);return}
   if(spec.carro===5){f147(spec,X,Y+.05,Z,giro,e);return}
+  if(spec.carro===9){sedan(spec,X,Y+.05,Z,giro,e,CIVIC,MALHA_CIVIC,2.2,.62,0,.78);return}
+  if(spec.carro===10){sedan(spec,X,Y+.05,Z,giro,e,SAVEIRO,MALHA_SAVEIRO,2.2,.6,0,.84);return}
   if(spec.carro===6){moto(spec,X,Y+.05,Z,giro,e,TITAN,MALHA_TITAN,MJOE_T,MCAP_T,MRODAS_T);return}
   if(spec.carro===7){moto(spec,X,Y+.05,Z,giro,e,AFRICA,MALHA_AFRICA,MJOE_A,MCAP_A,MRODAS_A);return}
   if(spec.carro===8){moto(spec,X,Y+.05,Z,giro,e,BMW,MALHA_BMW,MJOE_B,MCAP_B,MRODAS_B);return}
@@ -490,7 +504,8 @@ function letreiro(dist){
 /* ---------- SOM ---------- */
 let ac,motorBufs={},motor=null,contBuf=null;
 // cada carro usa um loop do pacote de sons e uma faixa de frequência (Hz) entre marcha lenta e giro máximo
-const CAR_SOM=[['kart',70,230],['turbo',65,240],['cruise',60,200],['v6',90,290],['v8',120,330],['kart',70,230],['kart',100,330],['v6',100,330],['turbo',95,340]];   // Fusca, Uno, Chevete, Golfe, Opaló, 147, Titã, África Twim, S1000
+const CAR_SOM=[['kart',70,230],['turbo',65,240],['cruise',60,200],['v6',90,290],['v6',90,290],['kart',70,230],['kart',100,330],['v6',100,330],['turbo',95,340],['turbo',70,260],['cruise',60,210]];   // Fusca, Uno, Chevete, Golfe, Opaló (V6), 147, Titã, África Twim, S1000, Sívico, Savera
+const somDe=s=>(s.up&&s.up.v6&&!CARROS[s.carro].moto)?['v6',90,290]:CAR_SOM[s.carro];
 const BASE_HZ={kart:130,turbo:120,cruise:86,v6:189,v8:320,idle:28};
 function b64buf(t){const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 function somIni(){
@@ -504,16 +519,17 @@ function somContagem(){   // o VAI do arquivo cai 5,6 s depois do início
   const t0=(R.verde-agora())/1000-5.6,s=ac.createBufferSource();s.buffer=contBuf;s.connect(ac.destination);
   if(t0>=0)s.start(ac.currentTime+t0);else if(-t0<contBuf.duration)s.start(0,-t0)}
 function motorPara(){if(motor){for(const n of [motor.a,motor.i]){try{n.s.stop();n.s.disconnect();n.g.disconnect()}catch(e){}}motor=null}}
-function motorLiga(carro){
-  const nome=CAR_SOM[carro][0];if(!motorBufs[nome]||!motorBufs.idle)return false;
+function motorLiga(spec){const som=somDe(spec);
+  const nome=som[0];if(!motorBufs[nome]||!motorBufs.idle)return false;
   motorPara();
   const mk=b=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g);g.connect(ac.destination);s.start();return {s,g}};
-  motor={a:mk(motorBufs[nome]),i:mk(motorBufs.idle),carro};return true}
+  motor={a:mk(motorBufs[nome]),i:mk(motorBufs.idle),chave:nome+e0(spec)};return true}
+const e0=s=>'|'+s.carro
 function somAtualiza(e,gas){
   if(!ac)return;
   if(!e){motorPara();return}
-  if(!motor||motor.carro!==e.spec.carro){if(!motorLiga(e.spec.carro))return}
-  const [nome,f0,f1]=CAR_SOM[e.spec.carro],t=ac.currentTime,hz=f0+(f1-f0)*clamp((e.r-.15)/.85,0,1);
+  if(!motor||motor.chave!==somDe(e.spec)[0]+e0(e.spec)){if(!motorLiga(e.spec))return}
+  const [nome,f0,f1]=somDe(e.spec),t=ac.currentTime,hz=f0+(f1-f0)*clamp((e.r-.15)/.85,0,1);
   const corte=e.r>=.99&&e.m<4&&!e.quebrou;
   const vol=e.quebrou?0:(gas?1:.5)*(e.troca>0?.35:1)*(e.nosOn?1.2:1)*(corte&&Math.random()<.5?.35:1);
   const mix=clamp((e.r-.18)/.3,0,1);   // 0 = marcha lenta, 1 = motor
@@ -592,7 +608,7 @@ let olhando=0; // carro em exibição (pode ser um que ainda não comprou)
 function meuSpec(){const tem=conta.donos.includes(olhando),up={};for(const [k] of UPS)up[k]=tem?conta.ups[olhando][k]:0;
   return {nome:conta.nome,carro:olhando,cor:conta.cor,roda:conta.roda,asa:conta.asa,asaC:conta.asaC|0,neon:conta.neon,acab:conta.acab|0,baixo:conta.baixo|0,farol:conta.farol|0,fogo:conta.fogo|0,est:conta.est|0,aro:conta.aro|0,freio:conta.freio|0,faixa:conta.faixa|0,up,obj:meuObj}}
 let aba='corrida';
-const DESC={motor:'+18% de potência por nível',turbo:'Mais empurrão depois de cada troca',pneu:'Mais aderência na largada',cambio:'Trocas de marcha mais rápidas',peso:'6% mais leve por nível',nos:'Impulso extra no botão N',escape:'+5% de potência por nível',susp:'Mais aderência e menos patinagem',dif:'Mais tração nas rodas',inter:'Turbo responde melhor e esquenta menos'};
+const DESC={motor:'+18% de potência por nível',turbo:'Mais empurrão depois de cada troca',pneu:'Mais aderência na largada',cambio:'Trocas de marcha mais rápidas',peso:'6% mais leve por nível',nos:'Impulso extra no botão N',escape:'+5% de potência por nível',susp:'Mais aderência e menos patinagem',dif:'Mais tração nas rodas',inter:'Turbo responde melhor e esquenta menos',v6:'Troca o motor por um V6: +24% de potência e o ronco do V6'};
 function trocaAba(a){aba=a;for(const b of $('abas').children)b.classList.toggle('sel',b.dataset.a===a);for(const x of document.querySelectorAll('#garagem section'))x.classList.toggle('on',x.dataset.a===a||(a==='moto'&&x.dataset.a==='carro'))}
 function garagem(){
   if(!conta)return;
@@ -606,7 +622,7 @@ function garagem(){
   $('cartas').innerHTML=CARROS.map((c,i)=>i).filter(i=>!!CARROS[i].moto===(aba==='moto')).sort((a,b)=>CARROS[a].preco-CARROS[b].preco||a-b).map(i=>{const c=CARROS[i],t=conta.donos.includes(i);
     return `<button class="carta ${i===olhando?'sel':''} ${t?'':'bloq'}" data-i="${i}"><small class="cl">${c.moto?"MOTO":"CARRO"}</small><b>${c.nome}</b><span>${c.cv} cv · ${c.kg} kg</span><em>${t?T(i===conta.carro?'EM USO':'SEU'):reais(c.preco)}</em></button>`}).join('');
   const sel=$('cartas').querySelector('.sel');if(sel&&(aba==='carro'||aba==='moto'))sel.scrollIntoView({inline:'center',block:'nearest'});
-  const cvE=Math.round(car.cv*(1+(up.motor||0)*.18)),kgE=Math.round(car.kg*(1-(up.peso||0)*.06)),mu=1+(up.pneu||0)*.17+CARROS[olhando].nv*.04;
+  const cvE=Math.round(car.cv*(1+(up.motor||0)*.18)*(1+(up.v6||0)*.24)),kgE=Math.round(car.kg*(1-(up.peso||0)*.06)),mu=1+(up.pneu||0)*.17+CARROS[olhando].nv*.04;
   const mxCv=Math.max(...CARROS.map(c=>c.cv))*1.6,mxKg=Math.max(...CARROS.map(c=>c.kg));
   const linha=(n,p,v)=>`<div class="stat"><span>${n}</span><div class="barra"><i style="width:${Math.round(Math.max(4,Math.min(100,p*100)))}%"></i></div><b>${v}</b></div>`;
   $('stats').innerHTML=linha(T('Potência'),cvE/mxCv,cvE+' cv')+linha(T('Leveza'),1.15-kgE/mxKg,kgE.toLocaleString('pt-BR')+' kg')+linha(T('Aderência'),mu/1.8,T(car.tr==='T'?'traseira':'dianteira'))+(()=>{const sp=simular({carro:olhando,up:Object.fromEntries(UPS.map(([k])=>[k,up[k]|0]))},402);return linha(T('402 metros'),Math.max(.05,1-(sp.et-9.5)/10),sp.et.toFixed(2).replace('.',',')+' s')+linha(T('Vel. final'),sp.vel/230,Math.round(sp.vel)+' km/h')})();
@@ -615,7 +631,7 @@ function garagem(){
   $('bComprar').disabled=conta.grana<car.preco;
   $('cores').innerHTML=CORES.map(c=>`<i style="background:${c}" data-c="${c}" class="${c===conta.cor?'sel':''}"></i>`).join('');
   $('ups').innerHTML=!tem?`<div class="msg">${T('Compre este carro para tunar.')}</div>`:UPS.map(([k,n])=>{const l=up[k]|0,p=precoUp(olhando,k,l);
-    return `<div class="upc"><div><b>${T(n)}</b><small>${T(DESC[k]||'')}</small><div class="pips">${[0,1,2].map(i=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button data-u="${k}" ${l>=3||conta.grana<p?'disabled':''}>${l>=3?T('MÁXIMO'):reais(p)}</button></div>`}).join('');
+    return `<div class="upc"><div><b>${T(n)}</b><small>${T(DESC[k]||'')}</small><div class="pips">${Array.from({length:maxUp(k)},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button data-u="${k}" ${l>=maxUp(k)||conta.grana<p?'disabled':''}>${l>=maxUp(k)?T(k==='v6'?'INSTALADO':'MÁXIMO'):reais(p)}</button></div>`}).join('');
   $('corLivre').value=/^#[0-9a-f]{6}$/i.test(conta.cor)?conta.cor:'#1565c0';
   const bolas=(l,fn)=>l.map((c,i)=>fn(c,i)).join(''),as=conta.asa|0,ac=conta.asaC|0;
   $('rodas').innerHTML=bolas(RODAS,(c,i)=>`<i style="background:${c}" data-v="${i}" class="${i===conta.roda?'sel':''}"></i>`);
@@ -743,6 +759,18 @@ function medidor(zona){
     g.beginPath();g.moveTo(xi,by);g.lineTo(xo-l*bw*.14,by);g.lineTo(xo,H-6);g.lineTo(xi,H-6);g.closePath();
     g.fillStyle='rgba(8,10,16,.84)';g.fill();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.5;g.stroke();
   }
+  {  // painel do turbo, encostado em cima do de velocidade
+    const tb=Math.max(eu.turbo||0,/Turbo/.test(CARROS[eu.spec.carro].nome)?.2:0),alvo=tb>0?Math.min(1,Math.max(0,(eu.r-.3)/.6))*(eu.nosOn?1.1:1):0;
+    bpTurbo+=(alvo-bpTurbo)*.14;
+    const xi=cx-R0-2,bt=bw*.92,xo=xi-bt,hh=bh*.82,y0=by-hh-4,y1=by-4,tx=(xi+xo)/2+bt*.05,bar=tb*2.2*bpTurbo;
+    g.beginPath();g.moveTo(xi,y0);g.lineTo(xo+bt*.14,y0);g.lineTo(xo,y1);g.lineTo(xi,y1);g.closePath();
+    g.fillStyle='rgba(8,10,16,.84)';g.fill();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.5;g.stroke();
+    txt(T('TURBO'),tx,y0+hh*.2,R0*.13,tb>0?'#7fd6ff':'#6f7686','center',false,0);
+    txt(bar.toFixed(1)+' bar',tx,y0+hh*.52,R0*.2,'#fff','center',false,0);
+    const bx=xo+bt*.2,bw2=bt*.7,bY=y0+hh*.74,gd=g.createLinearGradient(bx,0,bx+bw2,0);
+    g.fillStyle='#1b1e27';g.fillRect(bx,bY,bw2,R0*.1);
+    gd.addColorStop(0,'#27c25a');gd.addColorStop(.6,'#e2b11c');gd.addColorStop(1,'#e5322d');g.fillStyle=gd;g.fillRect(bx,bY,bw2*Math.min(1,bar/2.4),R0*.1);
+  }
   const mx=cx-(R0*.62+bw*.55),dx=cx+(R0*.62+bw*.55);
   txt(String(Math.round(eu.v*3.6)),mx,by+bh*.4,R0*.3,'#fff','center',false,0);txt('km/h',mx,by+bh*.8,R0*.14,'#c9d2e6','center',false,0);
   txt(eu.largou?String(eu.m+1):'N',dx,by+bh*.4,R0*.3,'#fff','center',false,0);txt(T('Marcha'),dx,by+bh*.8,R0*.14,'#c9d2e6','center',false,0);
@@ -764,6 +792,7 @@ function medidor(zona){
   g.lineWidth=3.2;g.strokeStyle='#ff3b30';g.lineCap='round';g.stroke();g.lineCap='butt';
   g.beginPath();g.arc(cx,cy,R0*.08,0,7);g.fillStyle='#d8dbe3';g.fill();
 }
+let bpTurbo=0;
 function hud(){
   const t=agora(),dt=t-R.verde,u=Math.max(.75,Math.min(1.4,Math.min(W/800,H/480)));
   const tempo=R.tFim!=null?R.tFim:Math.max(0,dt/1000);
