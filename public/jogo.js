@@ -175,8 +175,8 @@ function opala(spec,X,Y,Z,giro,e){
 /* motorista: o personagem "Joe" (sem capacete) sentado, visto pelo vidro transparente */
 function motorista(X,Y,Z,v){
   if(!v)return;
-  const z0=v[0],z1=v[1],y0=v[2],y1=v[3],hz=z1-(z1-z0)*.34,hy=y0+(y1-y0)*.42;
-  malhas.push({x:X,y:Y+hy,z:Z+hz,cor:'#000000',malha:MJOE,mate:1,esc:Math.min(1.3,2.9*(y1-y0))});
+  const z0=v[0],z1=v[1],y0=v[2],y1=v[3],hz=v[4]!==undefined?v[4]:z1-(z1-z0)*.34,hy=v[5]!==undefined?v[5]:y0+(y1-y0)*.42;
+  malhas.push({x:X,y:Y+hy,z:Z+hz,cor:'#000000',malha:MJOE,mate:1,esc:v[6]||Math.min(1.3,2.9*(y1-y0))});
 }
 /* ---------- MOTOS: malha do jogador + rodas originais que giram + Joe de capacete ---------- */
 function moto(spec,X,Y,Z,giro,e,M,MALHA,PIL,CAP,RD){
